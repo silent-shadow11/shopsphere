@@ -83,7 +83,7 @@ router.route("/getallproduct").get(getAllProduct);
 
 router.route("/getallCategory").get( getAllCategory);
 
-router.route("/getallorder").get(AcessTokenverifyJWT, getmyOrder);
+router.route("/getmyorder").get(AcessTokenverifyJWT, getmyOrder);
 
 router.route("/getcart").get(AcessTokenverifyJWT, getCart);
 

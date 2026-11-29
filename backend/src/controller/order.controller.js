@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Cart } from "../models/cart.model.js";
 import { Order } from "../models/order.model.js";
 import { Apierror } from "../utils/ApiError.js";
@@ -7,7 +8,8 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 const createOrder = asyncHandler(async (req, res) => {
   const user = req?.user;
 
-  const { name, email, phone, shippingAddress, paymentMethod } = req?.body;
+  const { name, email, phone, shippingAddress, paymentMethod, paymentStatus } =
+    req?.body;
 
   if (
     [name, email, phone, paymentMethod, shippingAddress, paymentStatus].some(
@@ -16,16 +18,17 @@ const createOrder = asyncHandler(async (req, res) => {
   ) {
     throw new Apierror(400, "Required fields are missing..");
   }
-  const cart = await Cart.findOne({ user: user._id });
+  const cart = await Cart.findOne({ user: user._id }).populate("items.product");
   if (!cart || cart.items.length === 0) {
     throw new Apierror(400, "Cart is empty");
   }
+
   const orderItems = cart.items.map((item) => ({
     name: item.product.name,
     product: item.product._id,
     price: item.price,
     quantity: item.quantity,
-    image: item.product.image,
+    image: item.images,
   }));
 
   const customer = {
@@ -44,7 +47,11 @@ const createOrder = asyncHandler(async (req, res) => {
     shippingAddress: shippingAddress,
     totalAmount: totalAmount,
     paymentMethod: paymentMethod,
+    paymentStatus: paymentStatus,
   });
+
+  cart.items = [];
+  await cart.save();
 
   return res
     .status(200)
@@ -53,7 +60,7 @@ const createOrder = asyncHandler(async (req, res) => {
 
 const deleteOrder = asyncHandler(async (req, res) => {
   const user = req?.user;
-  const { orderId } = req.params;
+  const { orderId } = req?.params;
 
   if (!mongoose.Types.ObjectId.isValid(orderId)) {
     throw new Apierror(400, "Invalid Order ID");
@@ -114,7 +121,7 @@ const updateOrder = asyncHandler(async (req, res) => {
 const getMyOrders = asyncHandler(async (req, res) => {
   const user = req.user;
 
-  const order = await Order.find({ user: user._id });
+  const order = await Order.find({ user: user._id }).populate("Items.product");
 
   return res
     .status(200)

@@ -6,17 +6,15 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 const addTocart = asyncHandler(async (req, res) => {
   const { productId } = req?.body;
-  let {quantity}=req?.body;
-
-  console.log(quantity);
-  
-
+  let { quantity } = req?.body;
 
   if (!productId) {
     throw new Apierror(400, "Product Id is required..");
   }
 
   const product = await Product.findById(productId);
+
+  console.log(product.images?.[0]?.url);
 
   if (!product) {
     throw new Apierror(404, "Product not found..");
@@ -41,10 +39,12 @@ const addTocart = asyncHandler(async (req, res) => {
           product: product._id,
           quantity: quantity,
           price,
+          images: product.images?.[0]?.url,
         },
       ],
       totalprice: price,
-    }).populate("items.product");
+    });
+    await cart.populate("items.product");
   } else {
     const existingItem = cart.items.find(
       (item) => item.product._id.toString() === productId,
@@ -61,6 +61,7 @@ const addTocart = asyncHandler(async (req, res) => {
         product: product._id,
         quantity: quantity,
         price,
+        images: product.images?.[0]?.url,
       });
     }
 
@@ -70,9 +71,8 @@ const addTocart = asyncHandler(async (req, res) => {
     );
 
     await cart.save();
-    await cart.populate("items.product")
+    await cart.populate("items.product");
   }
-  
 
   return res
     .status(200)
@@ -108,7 +108,7 @@ const removeTocart = asyncHandler(async (req, res) => {
   cart.items = cartItems;
 
   await cart.save();
-  await cart.populate("items.product")
+  await cart.populate("items.product");
 
   return res
     .status(200)

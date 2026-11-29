@@ -5,9 +5,8 @@ const CartSchema = new Schema(
     user: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required:true,
-      unique:true
-
+      required: true,
+      unique: true,
     },
     items: [
       {
@@ -25,6 +24,10 @@ const CartSchema = new Schema(
           type: Number,
           required: true,
         },
+        images: {
+          type:String,
+          required:true
+        }
       },
     ],
     totalprice: {
@@ -35,4 +38,4 @@ const CartSchema = new Schema(
   { timestamps: true },
 );
 
-export const Cart=mongoose.model('Cart',CartSchema)
+export const Cart = mongoose.model("Cart", CartSchema);

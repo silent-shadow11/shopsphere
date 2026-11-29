@@ -65,6 +65,28 @@ function Navbar() {
               Admin
             </Link>
           )}
+          {isLogin && (
+            <Link
+              to="/myorder"
+              className="hidden items-center gap-2 rounded-full border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-[#064E3B] hover:text-[#064E3B] sm:inline-flex"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4 w-4"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path
+                  d="M5 8h14l-1 12H6L5 8Z"
+                  strokeLinejoin="round"
+                />
+                <path d="M9 9V6a3 3 0 0 1 6 0v3" strokeLinecap="round" />
+              </svg>
+              Orders
+            </Link>
+          )}
           <Link to="/bag" className="inline-flex items-center gap-2 rounded-full bg-[#064E3B] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#022C22]">
             Bag <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1 text-xs">{cart?.items?.length||0}</span>
           </Link>

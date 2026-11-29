@@ -6,6 +6,6 @@ const router = Router();
 
 router.route("/createorder").post(AcessTokenverifyJWT, createOrder);
 
-router.route("/deleteorder/:orderId").post(AcessTokenverifyJWT, deleteOrder);
+router.route("/deleteorder/:orderId").delete(AcessTokenverifyJWT, deleteOrder);
 
 export default router

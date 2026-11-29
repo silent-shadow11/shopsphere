@@ -20,6 +20,7 @@ import {
   setCart,
   setLoading,
   setLogin,
+  setOrder,
   setProfile,
 } from "./redux/slice/AuthSilce.js";
 import { setCategories } from "./redux/slice/CategorySilce.js";
@@ -81,8 +82,19 @@ function App() {
       try {
         const response = await api.get("/cart/getcart");
         console.log(response?.data?.data);
-        
+
         dispatch(setCart(response?.data?.data || []));
+        console.log(response);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    const fetchOrder = async () => {
+      try {
+        const response = await api.get("/users/getmyorder");
+        console.log(response?.data?.data);
+
+        dispatch(setOrder(response?.data?.data || []));
         console.log(response);
       } catch (error) {
         console.error(error);
@@ -92,6 +104,7 @@ function App() {
     fetchAllproduct();
     fetchCategory();
     fetchCurrentUser();
+    fetchOrder();
   }, []);
 
   return <>{/* <Profile/> */}</>;
