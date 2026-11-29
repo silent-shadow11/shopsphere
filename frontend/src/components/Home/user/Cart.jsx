@@ -1,22 +1,36 @@
 import { useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import api from "../../../lib/axios";
+import { setCart } from "../../../redux/slice/AuthSilce";
+import { toast } from "react-toastify";
 
 function Cart() {
   const items = useSelector((state) => state.auth.cart);
-  // console.log(items?.items);
-  const allCart = items?.items ||[];
+  console.log(items?.items);
+  const allCart = items?.items || [];
   // console.log(allCart?.[0]?.product.images?.[0]?.url);
-  
+  const dispatch = useDispatch();
   const subtotal = allCart.reduce((acc, order) => {
     return acc + order.quantity * order.price;
-  },0);
-  console.log(subtotal);
-  
-  function updateQuantity(id, change) {}
+  }, 0);
 
-  function removeItem(id) {}
+  async function updateQuantity(id, change) {
+    try {
+      const response = await api.post(`cart/updateCart/${id}`, {
+        changequantity: change,
+      });
+      dispatch(setCart(response?.data?.data || []));
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Something went wrong");
+    }
+  }
+
+  async function removeItem(id) {
+    const response = await api.delete(`cart/removeCart/${id}`);
+    dispatch(setCart(response?.data?.data || []));
+  }
 
   return (
     <main
@@ -33,11 +47,11 @@ function Cart() {
             <span className="font-serif italic text-emerald-800">bag.</span>
           </h1>
           <p className="mt-3 text-sm text-stone-500">
-            {items.length} {items.length === 1 ? "item" : "items"} in your bag
+            {allCart.length} {allCart.length === 1 ? "item" : "items"} in your bag
           </p>
         </div>
 
-        {items.length === 0 ?
+        {allCart.length === 0 ?
           <div className="border border-stone-200 bg-white px-6 py-16 text-center">
             <p className="font-serif text-2xl italic text-stone-800">
               Your bag is taking a little breather.
@@ -45,25 +59,27 @@ function Cart() {
             <p className="mt-2 text-sm text-stone-500">
               Find something lovely to bring home.
             </p>
-            <a
-              href="#featured"
+            <Link
+              to="/shop/all"
               className="mt-6 inline-flex rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-emerald-800"
             >
               Continue shopping
-            </a>
+            </Link>
           </div>
-        : <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+        : <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="divide-y divide-stone-200 border-y border-stone-200 bg-white px-5 sm:px-7">
               {allCart.map((item) => (
                 <article
                   key={item._id}
-                  className="flex gap-4 py-5 sm:gap-6 sm:py-7"
+                  className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6 sm:py-7"
                 >
+                  <Link to={`/productDetails/${item.product._id}`} className="block h-28 w-24 overflow-hidden bg-stone-100 sm:h-36 sm:w-28">
                   <img
                     src={item?.product?.images?.[0]?.url}
                     alt={item.name}
-                    className="h-28 w-24 shrink-0 object-cover sm:h-36 sm:w-28"
+                    className="size-full object-cover"
                   />
+                  </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div>
                       <p className="text-xs text-stone-500">{item.category}</p>
@@ -72,7 +88,7 @@ function Cart() {
                       </h2>
                       <button
                         type="button"
-                        onClick={() => removeItem(item.id)}
+                        onClick={() => removeItem(item.product._id)}
                         className="mt-3 text-xs text-stone-500 underline decoration-stone-300 underline-offset-4 transition hover:text-red-700"
                       >
                         Remove
@@ -83,7 +99,7 @@ function Cart() {
                         <button
                           type="button"
                           aria-label={`Decrease ${item.name} quantity`}
-                          onClick={() => updateQuantity(item.id, -1)}
+                          onClick={() => updateQuantity(item.product._id, -1)}
                           className="inline-flex h-9 w-9 items-center justify-center text-stone-600 transition hover:bg-stone-100"
                         >
                           <Minus
@@ -97,7 +113,7 @@ function Cart() {
                         <button
                           type="button"
                           aria-label={`Increase ${item.name} quantity`}
-                          onClick={() => updateQuantity(item.id, 1)}
+                          onClick={() => updateQuantity(item.product._id, 1)}
                           className="inline-flex h-9 w-9 items-center justify-center text-stone-600 transition hover:bg-stone-100"
                         >
                           <Plus
@@ -107,7 +123,11 @@ function Cart() {
                         </button>
                       </div>
                       <p className="text-sm font-medium text-stone-900">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        ₹
+                        {(item.price * item.quantity).toLocaleString("en-IN", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </p>
                     </div>
                   </div>
@@ -115,14 +135,20 @@ function Cart() {
               ))}
             </div>
 
-            <aside className="h-fit border border-stone-200 bg-white p-5 sm:p-6">
+            <aside className="h-fit border border-stone-200 bg-white p-5 sm:p-6 xl:sticky xl:top-6">
               <h2 className="text-lg font-medium text-stone-900">
                 Order summary
               </h2>
               <div className="mt-5 space-y-3 border-b border-stone-200 pb-5 text-sm">
                 <div className="flex justify-between text-stone-600">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>
+                    ₹
+                    {subtotal.toLocaleString("en-IN", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
                 </div>
                 <div className="flex justify-between text-stone-600">
                   <span>Shipping</span>
@@ -133,16 +159,22 @@ function Cart() {
               </div>
               <div className="flex justify-between py-5 text-base font-medium text-stone-900">
                 <span>Total</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>
+                  ₹
+                  {subtotal.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </span>
               </div>
-              <button
-                type="button"
-                className="w-full rounded-full bg-stone-900 px-5 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800"
+              <Link
+                to="/checkoutOrder"
+                className="flex w-full items-center justify-center rounded-full bg-stone-900 px-5 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800"
               >
                 Continue to checkout
-              </button>
+              </Link>
               <Link
-                to="/shop"
+                to="/shop/all"
                 className="mt-4 block text-center text-sm text-stone-500 transition hover:text-emerald-800"
               >
                 Continue shopping

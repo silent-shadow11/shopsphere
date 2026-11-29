@@ -2,25 +2,59 @@ import { Plus, SlidersHorizontal } from "@phosphor-icons/react";
 import api from "../../lib/axios";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { setCart } from "../../redux/slice/AuthSilce";
+import { setProduct } from "../../redux/slice/ProductSilce";
 
 function Shop() {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  useEffect(() => {
+    let fetchCategoryProduct;
+    if (id !== "all") {
+      fetchCategoryProduct = async (id) => {
+        try {
+          const response = await api.get(`users/getallCategoryProduct/${id}`);
+          dispatch(setProduct(response?.data?.data||[]));
+        } catch (error) {
+          console.error(error)
+        }
+      };
+    } else {
+      fetchCategoryProduct = async () => {
+        try {
+          const response = await api.get("/users/getallproduct");
+          dispatch(setProduct(response?.data?.data||[]));
+        } catch (error) {
+          console.error(error)
+        }
+      };
+    }
+
+    fetchCategoryProduct(id);
+  }, [id, dispatch]);
+
+
+
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
-  const dispatch=useDispatch()
   const handleaddTocart = async (product) => {
     console.log(product);
-    const productId=product?._id
+    const productId = product?._id;
+    const quantity = 1;
     try {
-      const response=await api.post("/cart/addTocart", { productId }); 
-      dispatch(setCart(response.data));
+      const response = await api.post("/cart/addTocart", {
+        productId,
+        quantity,
+      });
+      dispatch(setCart(response?.data?.data || []));
       toast.success("🛒 Product Added to Cart!");
     } catch (error) {
       dispatch(setCart([]));
-      toast.error("❌ Failed to Add to Cart"); 
+      toast.error("❌ Failed to Add to Cart");
     }
+    
   };
   return (
     <main className="min-h-screen bg-[#F7F6F2] px-5 py-10 text-[#1C1917] sm:px-8 sm:py-16">
@@ -48,18 +82,27 @@ function Shop() {
 
         <div className="mt-10 flex flex-col gap-4 border-y border-[#E7E5E4] py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="category-scrollbar flex gap-2 overflow-x-auto pb-2 lg:pb-1">
-            {categories.map((category, index) => (
-              <button
-                key={category._id}
-                type="button"
+             <Link to={"/shop/all"}
+                key="all"
                 className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                  index === 0 ?
+                  id==="all"?
+                    "bg-[#064E3B] text-white"
+                  : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
+                }`}
+              >
+                All
+              </Link>
+            {categories.map((category, index) => (
+              <Link to={`/shop/${category?._id}`}
+                key={category._id}
+                className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+                  category._id===id ?
                     "bg-[#064E3B] text-white"
                   : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
                 }`}
               >
                 {category.name}
-              </button>
+              </Link>
             ))}
           </div>
           <button
@@ -76,44 +119,50 @@ function Shop() {
 
         <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
           {products.map((product) => (
-            <article key={product._id}>
+            <article key={product?._id}>
               <div className="group relative">
                 <Link
-                  to={`/productDetails/${product._id}`}
+                  to={`/productDetails/${product?._id}`}
                   className="block aspect-[4/5] overflow-hidden bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#064E3B]"
                 >
                   <img
-                    src={product.images[0].url}
-                    alt={product.name}
+                    src={product?.images?.[0].url}
+                    alt={product?.name}
                     className="size-full object-cover transition duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
-                  {product.badge && (
+                  {product?.badge && (
                     <span className="absolute left-3 top-3 bg-[#C9A227] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white sm:left-4 sm:top-4">
-                      {product.badge}
+                      {product?.badge}
                     </span>
                   )}
                 </Link>
                 <button
                   type="button"
                   onClick={() => handleaddTocart(product)}
-                  aria-label={`Add ${product.name} to cart`}
+                  aria-label={`Add ${product?.name} to cart`}
                   className="absolute bottom-3 right-3 z-10 grid size-9 place-items-center rounded-full bg-white text-[#064E3B] shadow-sm transition hover:bg-[#064E3B] hover:text-white focus-visible:bg-[#064E3B] focus-visible:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] sm:bottom-4 sm:right-4"
                 >
-                  <Plus aria-hidden="true" size={20} />
+                  <Plus
+                    aria-hidden="true"
+                    size={20}
+                  />
                 </button>
               </div>
               <div className="flex justify-between gap-3 pt-3">
                 <div>
                   <p className="text-sm font-medium text-[#1C1917]">
-                    {product.name}
+                    {product?.name}
                   </p>
                   <p className="mt-1 text-xs text-[#78716C]">
-                    {product.category.name}
+                    {product?.category?.name}
                   </p>
                 </div>
                 <p className="whitespace-nowrap text-sm font-medium text-[#1C1917]">
-                  {product.discount_price}
+                  ₹
+                  {Number(
+                    product?.discount_price ?? product.price ?? 0,
+                  ).toLocaleString("en-IN")}
                 </p>
               </div>
             </article>

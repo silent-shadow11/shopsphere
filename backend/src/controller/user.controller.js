@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import { Cart } from "../models/cart.model.js";
+import { Category } from "../models/category.model.js";
 import { Order } from "../models/order.model.js";
 import { Product } from "../models/product.model.js";
 import { User } from "../models/user.model.js";
@@ -37,7 +39,7 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
       },
     },
     { new: true },
-  );
+  ).select("-password");
 
   return res
     .status(200)
@@ -139,7 +141,7 @@ const getmyOrder = asyncHandler(async (req, res) => {
 
 const getCart = asyncHandler(async (req, res) => {
   const user = req?.user;
-  
+
   if (!user) {
     throw new Apierror(401, "user is required...");
   }
@@ -150,10 +152,31 @@ const getCart = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, cart, "user cart fetch sucessfully.."));
 });
 
+const getCategoryAllProduct = asyncHandler(async (req, res) => {
+  const id = req?.params?.id;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new Apierror(400, "Invaild productId");
+  }
+
+  const product = await Product.find({ category: id, isActive: true }).populate("category");
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        product,
+        "All category product fetch sucessfully...",
+      ),
+    );
+});
+
 export {
   updateAccountDetails,
   updateUserAvatar,
   UpdateRating,
   getmyOrder,
   getCart,
+  getCategoryAllProduct,
 };

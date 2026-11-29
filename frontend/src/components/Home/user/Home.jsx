@@ -95,9 +95,7 @@ function Home() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-7">
             {categories.slice(0, 4).map((category, index) => (
-              <a
-                key={category?.name}
-                href={`#${category?.name}`}
+              <Link to={`/shop/${category._id }`}
                 className="group relative isolate aspect-[1.45] overflow-hidden border border-stone-300/70 bg-stone-200 transition-colors duration-300 hover:border-emerald-900/30 hover:bg-stone-300 sm:aspect-[1.35]"
               >
                 <img
@@ -119,7 +117,7 @@ function Home() {
                 <span className="absolute bottom-5 left-5 font-serif text-3xl font-normal tracking-tight text-white sm:bottom-7 sm:left-7 sm:text-4xl lg:text-5xl">
                   {category?.name}
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -142,7 +140,7 @@ function Home() {
             </h2>
           </div>
           <Link
-            to="/shop"
+            to="/shop/all"
             className="inline-flex items-center gap-1 text-sm font-medium text-stone-700 transition hover:text-emerald-800"
           >
             See everything{" "}
@@ -155,8 +153,7 @@ function Home() {
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {products.slice(0, 4).map((product) => (
             <article key={product?.name}>
-              <a
-                href="#product"
+              <Link to={`/productDetails/${product?._id}`}
                 className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100"
               >
                 <img
@@ -175,7 +172,7 @@ function Home() {
                 >
                   <Plus size={20} />
                 </span>
-              </a>
+              </Link>
               <div className="flex justify-between gap-2 pt-3">
                 <div>
                   <h3 className="text-sm font-medium text-stone-900 sm:text-base">
@@ -214,7 +211,7 @@ function Home() {
           </span>
         </h2>
         <Link
-          to="/shop"
+          to="/shop/all"
           className="mt-8 inline-flex items-center gap-4 rounded-full bg-white px-6 py-3 text-sm font-medium text-emerald-950 transition hover:bg-emerald-100"
         >
           Get to know us{" "}

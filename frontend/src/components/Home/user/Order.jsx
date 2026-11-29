@@ -1,6 +1,8 @@
 import { ArrowUpRight } from '@phosphor-icons/react'
+import { useSelector } from 'react-redux'
 
 function Order({ orders = [] }) {
+  
   return (
     <main id="orders" className="min-h-[55vh] bg-[#f7f6f2] px-5 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto max-w-7xl">

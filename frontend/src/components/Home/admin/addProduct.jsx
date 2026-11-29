@@ -75,7 +75,7 @@ function AddProduct() {
             <div>
               <label htmlFor="product-price" className={labelClassName}>Price</label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-stone-400">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-stone-400">₹</span>
                 <input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="0.00" required className={`${inputClassName} pl-8`} />
               </div>
             </div>

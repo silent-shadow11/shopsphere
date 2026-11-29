@@ -15,6 +15,7 @@ import { upload } from "../middleware/multer.middleware.js";
 import { AcessTokenverifyJWT, RefreshTokenverifyJWT } from "../middleware/auth.middleware.js";
 import {
   getCart,
+  getCategoryAllProduct,
   getmyOrder,
   updateAccountDetails,
   UpdateRating,
@@ -87,5 +88,7 @@ router.route("/getallorder").get(AcessTokenverifyJWT, getmyOrder);
 router.route("/getcart").get(AcessTokenverifyJWT, getCart);
 
 router.route("/product/:id").get(ProductDetails)
+
+router.route(`/getallCategoryProduct/:id`).get(getCategoryAllProduct)
 
 export default router;

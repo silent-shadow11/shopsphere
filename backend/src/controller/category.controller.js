@@ -92,4 +92,6 @@ const ProductDetails = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, product, "product fetch sucessfully..."));
 });
-export { CreateCategory, getAllCategory, getAllProduct, ProductDetails };
+
+
+export { CreateCategory, getAllCategory, getAllProduct, ProductDetails};

@@ -72,12 +72,12 @@ function Profile() {
                     Profile information
                   </h2>
                 </div>
-                <button
+                <Link to="/editProfile"
                   type="button"
                   className="rounded-full border border-[#064E3B] px-4 py-2 text-sm font-medium text-[#064E3B] transition hover:bg-[#064E3B] hover:text-white"
                 >
                   Edit profile
-                </button>
+                </Link>
               </div>
 
               <dl className="mt-8 grid gap-6 border-t border-[#E7E5E4] pt-6 sm:grid-cols-2">

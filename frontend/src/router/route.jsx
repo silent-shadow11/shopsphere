@@ -13,6 +13,8 @@ import Cart from "../components/Home/user/Cart.jsx";
 import AddProduct from "../components/Home/admin/addProduct.jsx";
 import ProductDetails from "../components/features/productDetails.jsx";
 import Categories from "../components/features/categories.jsx";
+import CheckoutOrder from "../components/features/placedOrder.jsx";
+import ProfileEdit from "../components/features/ProfileEdit.jsx";
 
 const router = createBrowserRouter([
   {
@@ -40,7 +42,7 @@ const router = createBrowserRouter([
         element: <Profile />,
       },
       {
-        path: "/shop",
+        path: "/shop/:id",
         element: <Shop />,
       },
       {
@@ -56,6 +58,10 @@ const router = createBrowserRouter([
         element: <Cart />,
       },
       {
+        path: "/checkoutOrder",
+        element: <CheckoutOrder />,
+      },
+      {
         path: "/admin",
         element: <AdminHome />,
       },
@@ -68,9 +74,13 @@ const router = createBrowserRouter([
         element: <ProductDetails />,
       },
       {
-        path:"/categories",
-        element:<Categories/>
-      }
+        path: "/categories",
+        element: <Categories />,
+      },
+      {
+        path: "/editProfile",
+        element: <ProfileEdit />,
+      },
     ],
   },
 ]);
