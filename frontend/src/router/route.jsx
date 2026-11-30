@@ -7,6 +7,7 @@ import Signout from "../components/auth/Signout/signout.jsx";
 import Profile from "../components/Home/user/Profile.jsx";
 import Shop from "../components/features/shop.jsx";
 import AdminHome from "../components/Home/admin/AdminHome.jsx";
+import ViewAllOrder from "../components/Home/admin/viewAllOrder.jsx";
 import Order from "../components/Home/user/Order.jsx";
 import Adress from "../components/Home/user/Adress.jsx";
 import Cart from "../components/Home/user/Cart.jsx";
@@ -15,6 +16,7 @@ import ProductDetails from "../components/features/productDetails.jsx";
 import Categories from "../components/features/categories.jsx";
 import CheckoutOrder from "../components/features/placedOrder.jsx";
 import ProfileEdit from "../components/features/ProfileEdit.jsx";
+import AdminAllProduct from "../components/Home/admin/AllProduct.jsx";
 
 const router = createBrowserRouter([
   {
@@ -66,6 +68,10 @@ const router = createBrowserRouter([
         element: <AdminHome />,
       },
       {
+        path: "/admin/orders",
+        element: <ViewAllOrder />,
+      },
+      {
         path: "/addToProduct",
         element: <AddProduct />,
       },
@@ -81,6 +87,10 @@ const router = createBrowserRouter([
         path: "/editProfile",
         element: <ProfileEdit />,
       },
+      {
+        path:"/admin/AllProduct",
+        element:<AdminAllProduct/>
+      }
     ],
   },
 ]);

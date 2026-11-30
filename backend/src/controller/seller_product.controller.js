@@ -1,4 +1,5 @@
 import { Category } from "../models/category.model.js";
+import { Order } from "../models/order.model.js";
 import { Product } from "../models/product.model.js";
 import { Apierror } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -393,28 +394,93 @@ const updateStock = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, product, "Stock updated sucessfully..."));
 });
 
-// const getAllProduct = asyncHandler(async (req, res) => {
-//   const user = req?.user;
-//   if (!user) {
-//     throw new Apierror(401, "user is required..");
-//   }
+const getAllProductAdmin = asyncHandler(async (req, res) => {
+  const user = req?.user;
 
-//   if (user.role !== "admin") {
-//     throw new Apierror(403, "user should be admin");
-//   }
+  if (!user) {
+    throw new Apierror(401, "user is required..");
+  }
 
-//   const product = await Product.find({
-//     admin: user._id,
-//   });
+  if (user.role !== "admin") {
+    throw new Apierror(403, "user should be admin");
+  }
 
-//   if (!product) {
-//     throw new Apierror(404, "Product not found..");
-//   }
+  const product = await Product.find({
+    admin: user._id,
+  }).populate("category");
 
-//   return res
-//     .status(200)
-//     .json(new ApiResponse(200, product, "Product fetch sucessfully.."));
-// });
+  if (!product) {
+    throw new Apierror(404, "Product not foul upnd..");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, product, "(Admin)Product fetch sucessfully.."));
+});
+
+const getOrderAdmin = asyncHandler(async (req, res) => {
+  const user = req?.user;
+
+  if (!user) {
+    throw new Apierror(401, "user is required..");
+  }
+
+  if (user.role !== "admin") {
+    throw new Apierror(403, "user should be admin");
+  }
+
+  const product = await Product.find({
+    admin: user._id,
+  }).select("_id");
+
+  if (!product) {
+    throw new Apierror(404, "Product not found..");
+  }
+
+  const productIds = product.map((product) => product._id);
+
+  const orders = await Order.find({
+    "items.product": { $in: productIds },
+  });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, orders, "(Admin)Orders fetch sucessfully.."));
+});
+
+const getTotalSales = asyncHandler(async (req, res) => {
+  const user = req?.user;
+
+  if (!user) {
+    throw new Apierror(401, "user is required..");
+  }
+
+  if (user.role !== "admin") {
+    throw new Apierror(403, "user should be admin");
+  }
+
+  const product = await Product.find({
+    admin: user._id,
+  }).select("_id");
+
+  if (!product) {
+    throw new Apierror(404, "Product not found..");
+  }
+
+  const productIds = product.map((product) => product._id);
+
+  const orders = await Order.find({
+    "items.product": { $in: productIds },
+  });
+
+
+  const Totalsales=orders.reduce((total,order)=>total+=order.totalAmount)
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, Totalsales, "(Admin)Orders fetch sucessfully.."));
+});
+
 
 export {
   productAdd,
@@ -424,5 +490,7 @@ export {
   AddProductImage,
   DeleteProductImage,
   updateStock,
-  
+  getAllProductAdmin,
+  getOrderAdmin,
+  getTotalSales
 };

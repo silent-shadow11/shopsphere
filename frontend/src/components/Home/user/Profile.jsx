@@ -130,7 +130,7 @@ function Profile() {
                 Keep exploring thoughtful pieces made for everyday life.
               </p>
               <a
-                href="/shop"
+                href="/shop/all"
                 className="mt-6 inline-flex rounded-full bg-white px-5 py-3 text-sm font-medium text-[#064E3B] transition hover:bg-[#F7F6F2]"
               >
                 Explore the collection

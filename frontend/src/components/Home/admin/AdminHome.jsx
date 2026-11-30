@@ -1,76 +1,274 @@
-import { ArrowUpRight, Sparkle } from '@phosphor-icons/react'
-import { Link } from 'react-router-dom'
-
-const overviewCards = [
-  { label: 'Total sales', value: '—', note: 'Sales summary' },
-  { label: 'Orders', value: '—', note: 'Orders to review' },
-  { label: 'Products', value: '—', note: 'Items in your store' },
-  { label: 'Customers', value: '—', note: 'Customer accounts' },
-]
+import { ArrowUpRight, Sparkle } from "@phosphor-icons/react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import api from "../../../lib/axios";
+import {
+  setAdminOrder,
+  setAdminProduct,
+} from "../../../redux/slice/AdminSilce";
 
 const adminLinks = [
-  { title: 'Manage products', description: 'Add new items, update details, and organize categories.', href: '#admin-products', action: 'View products' },
-  { title: 'Review orders', description: 'Track recent purchases and update fulfillment status.', href: '#admin-orders', action: 'View orders' },
-  { title: 'Customer accounts', description: 'Review account details and support customer requests.', href: '#admin-customers', action: 'View customers' },
-]
+  {
+    title: "Manage products",
+    description: "Add new items, update details, and organize categories.",
+    href: "/admin/AllProduct",
+    action: "View products",
+  },
+  {
+    title: "Review orders",
+    description: "Track recent purchases and update fulfillment status.",
+    href: "#admin-orders",
+    action: "View orders",
+  },
+  {
+    title: "Customer accounts",
+    description: "Review account details and support customer requests.",
+    href: "#admin-customers",
+    action: "View customers",
+  },
+];
 
 function AdminHome() {
+  const dispatch = useDispatch();
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const response = await api.get("/admin/getAllproductAdmin");
+        // console.log(response?.data?.data);
+        dispatch(setAdminProduct(response?.data?.data || []));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    const fetchOrder = async () => {
+      try {
+        const response = await api.get("/admin/getAllorderAdmin");
+        // console.log(response?.data?.data);
+        dispatch(setAdminOrder(response?.data?.data || []));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchOrder();
+    fetchProduct();
+  }, [dispatch]);
+  const AdminProduct = useSelector((state) => state.admin.adminproduct);
+  const AdminOrder = useSelector((state) => state.admin.adminorder);
+  console.log(AdminOrder);
+  // console.log(typeof AdminOrder?.[0].items);
+
+  const Totalsales=AdminOrder?.filter(order=>order.orderStatus=="paid").reduce((total,order)=>total+=order.totalAmount,0)
+
+  const Totalcustomer=new Set(AdminOrder?.map(order=>order.user)).size
+
+  
+
+  const overviewCards = [
+    { label: "Total sales", value: Totalsales, note: "Sales summary" },
+    {
+      label: "Orders",
+      value: AdminOrder?.length || 0,
+      note: "Orders to review",
+    },
+    {
+      label: "Products",
+      value: AdminProduct?.length || 0,
+      note: "Items in your store",
+    },
+    { label: "Customers", value: Totalcustomer, note: "Customer accounts" },
+  ];
   return (
     <main className="min-h-screen bg-[#f7f6f2] px-5 py-10 sm:px-8 sm:py-14">
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-col justify-between gap-6 border-b border-stone-300 pb-8 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold tracking-[0.22em] text-emerald-800">SHOPSPHERE ADMIN</p>
-            <h1 className="mt-3 text-4xl font-medium tracking-tight text-stone-900 sm:text-5xl">Store <span className="font-serif italic text-emerald-800">overview.</span></h1>
-            <p className="mt-3 text-sm text-stone-600">Manage your store and review its latest activity.</p>
+            <p className="text-xs font-semibold tracking-[0.22em] text-emerald-800">
+              SHOPSPHERE ADMIN
+            </p>
+            <h1 className="mt-3 text-4xl font-medium tracking-tight text-stone-900 sm:text-5xl">
+              Store{" "}
+              <span className="font-serif italic text-emerald-800">
+                overview.
+              </span>
+            </h1>
+            <p className="mt-3 text-sm text-stone-600">
+              Manage your store and review its latest activity.
+            </p>
           </div>
-          <Link to="/addToProduct" className="inline-flex w-fit items-center gap-3 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-emerald-800">Add a product <ArrowUpRight aria-hidden="true" size={16} /></Link>
+          <Link
+            to="/addToProduct"
+            className="inline-flex w-fit items-center gap-3 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-emerald-800"
+          >
+            Add a product{" "}
+            <ArrowUpRight
+              aria-hidden="true"
+              size={16}
+            />
+          </Link>
         </header>
 
-        <section aria-label="Store statistics" className="grid gap-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+        <section
+          aria-label="Store statistics"
+          className="grid gap-4 py-8 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {overviewCards.map((card) => (
-            <article key={card.label} className="border border-stone-200 bg-white p-5 sm:p-6">
+            <article
+              key={card.label}
+              className="border border-stone-200 bg-white p-5 sm:p-6"
+            >
               <p className="text-sm text-stone-500">{card.label}</p>
-              <p className="mt-5 text-3xl font-medium tracking-tight text-stone-900">{card.value}</p>
+              <p className="mt-5 text-3xl font-medium tracking-tight text-stone-900">
+                {card.value}
+              </p>
               <p className="mt-2 text-xs text-stone-400">{card.note}</p>
             </article>
           ))}
         </section>
 
-        <section className="border border-stone-200 bg-white p-6 sm:p-8" aria-labelledby="activity-heading">
+        <section
+          className="border border-stone-200 bg-white p-6 sm:p-8"
+          aria-labelledby="activity-heading"
+        >
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-emerald-800">STORE ACTIVITY</p>
-              <h2 id="activity-heading" className="mt-2 text-2xl font-medium tracking-tight text-stone-900">Recent orders</h2>
+              <p className="text-xs font-semibold tracking-[0.2em] text-emerald-800">
+                STORE ACTIVITY
+              </p>
+              <h2
+                id="activity-heading"
+                className="mt-2 text-2xl font-medium tracking-tight text-stone-900"
+              >
+                Recent orders
+              </h2>
             </div>
-            <a href="#admin-orders" className="inline-flex items-center gap-1 text-sm font-medium text-stone-700 transition hover:text-emerald-800">View all orders <ArrowUpRight aria-hidden="true" size={15} /></a>
+            <Link
+              to="/admin/orders"
+              className="inline-flex items-center gap-1 text-sm font-medium text-stone-700 transition hover:text-emerald-800"
+            >
+              View all orders{" "}
+              <ArrowUpRight
+                aria-hidden="true"
+                size={15}
+              />
+            </Link>
           </div>
-          <div className="mt-6 flex min-h-40 flex-col items-center justify-center border-t border-stone-200 py-8 text-center">
-            <Sparkle aria-hidden="true" className="text-emerald-800" size={24} />
-            <p className="mt-3 text-sm font-medium text-stone-800">Your recent orders will appear here.</p>
-            <p className="mt-1 text-xs text-stone-500">Connect the orders data source to see store activity.</p>
+          <div className="mt-6 border-t border-stone-200 py-6">
+            {AdminOrder?.length === 0 ?
+              <div className="flex min-h-40 flex-col items-center justify-center py-8 text-center">
+                <Sparkle
+                  aria-hidden="true"
+                  className="text-emerald-800"
+                  size={24}
+                />
+                <p className="mt-3 text-sm font-medium text-stone-800">
+                  Your recent orders will appear here.
+                </p>
+                <p className="mt-1 text-xs text-stone-500">
+                  Connect the orders data source to see store activity.
+                </p>
+              </div>
+            : <div className="divide-y divide-stone-200">
+                {AdminOrder?.slice(0, 2).map((order, index) => (
+                  <article
+                    key={order._id}
+                    className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      {order.items?.[0]?.image ?
+                        <div className="flex shrink-0 -space-x-3">
+                          {order.items.map((item, itemIndex) => (
+                            <img
+                              key={`${item.product || item.name}-${itemIndex}`}
+                              src={item.image}
+                              alt={item.name || "Ordered product"}
+                              className="h-14 w-14 border-2 border-white bg-stone-100 object-cover"
+                            />
+                          ))}
+                        </div>
+                      : <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-stone-200 bg-stone-100 text-sm font-medium text-stone-500">
+                          {index + 1}
+                        </div>
+                      }
+                      <div className="min-w-0 text-left">
+                        <p className="text-xs text-stone-500">
+                          Order #{index + 1}
+                        </p>
+                        <p className="mt-1 truncate text-sm font-medium text-stone-900">
+                          {order.items?.[0]?.name || "Order details"}
+                        </p>
+                        <p className="mt-1 text-xs text-stone-500">
+                          Qty: {order.items?.[0]?.quantity || 1}
+                          {order.items?.length > 1 &&
+                            ` + ${order.items.length - 1} more`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 text-left sm:block sm:text-right">
+                      <div>
+                        <p className="text-xs text-stone-500">Total value</p>
+                        <p className="mt-1 text-sm font-medium text-stone-900">
+                          ₹
+                          {Number(order.totalAmount || 0).toLocaleString(
+                            "en-IN",
+                          )}
+                        </p>
+                      </div>
+                      <p className="mt-2 w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 sm:ml-auto">
+                        {order.orderStatus || "Ordered"}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            }
           </div>
         </section>
 
-        <section className="mt-10" aria-labelledby="management-heading">
+        <section
+          className="mt-10"
+          aria-labelledby="management-heading"
+        >
           <div className="mb-5">
-            <p className="text-xs font-semibold tracking-[0.2em] text-emerald-800">QUICK ACCESS</p>
-            <h2 id="management-heading" className="mt-2 text-2xl font-medium tracking-tight text-stone-900">Manage your store</h2>
+            <p className="text-xs font-semibold tracking-[0.2em] text-emerald-800">
+              QUICK ACCESS
+            </p>
+            <h2
+              id="management-heading"
+              className="mt-2 text-2xl font-medium tracking-tight text-stone-900"
+            >
+              Manage your store
+            </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {adminLinks.map((link) => (
-              <a key={link.title} href={link.href} className="group border border-stone-200 bg-white p-5 transition-colors duration-300 hover:border-emerald-900/30 hover:bg-emerald-50/40 sm:p-6">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 text-stone-700 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:border-emerald-800 group-hover:text-emerald-800" aria-hidden="true"><ArrowUpRight size={18} /></span>
-                <h3 className="mt-6 text-lg font-medium text-stone-900">{link.title}</h3>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-stone-500">{link.description}</p>
-                <p className="mt-5 text-sm font-medium text-emerald-800">{link.action}</p>
-              </a>
+              <Link to={link.href}
+                key={link.title}
+                className="group border border-stone-200 bg-white p-5 transition-colors duration-300 hover:border-emerald-900/30 hover:bg-emerald-50/40 sm:p-6"
+              >
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 text-stone-700 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:border-emerald-800 group-hover:text-emerald-800"
+                  aria-hidden="true"
+                >
+                  <ArrowUpRight size={18} />
+                </span>
+                <h3 className="mt-6 text-lg font-medium text-stone-900">
+                  {link.title}
+                </h3>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-stone-500">
+                  {link.description}
+                </p>
+                <p className="mt-5 text-sm font-medium text-emerald-800">
+                  {link.action}
+                </p>
+              </Link>
             ))}
           </div>
         </section>
       </div>
     </main>
-  )
+  );
 }
 
-export default AdminHome
+export default AdminHome;
