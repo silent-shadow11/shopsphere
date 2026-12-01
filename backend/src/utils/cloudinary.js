@@ -15,9 +15,10 @@ const UploadOnCloudinary = async (localFilePath, folderName) => {
       resource_type: "auto",
       asset_folder: `ShopSphere/users/${folderName}`,
     });
-
     return result;
   } catch (error) {
+    console.log(error);
+    
     return null;
   } finally {
     try {

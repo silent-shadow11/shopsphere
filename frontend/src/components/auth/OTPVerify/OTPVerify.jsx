@@ -3,8 +3,10 @@ import api from "../../../lib/axios";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { setLogin, setProfile } from "../../../redux/slice/AuthSilce";
+import { useNavigate } from "react-router-dom";
 
 function OTPVerify({ onVerify, onResend }) {
+  const navigate=useNavigate()
   const email = sessionStorage.getItem("verifyEmail") || "your email address";
   const [otp, setOtp] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,6 +26,7 @@ function OTPVerify({ onVerify, onResend }) {
         dispatch(setProfile(response?.data?.data?.user));
         dispatch(setLogin(true))
         toast.success("user create Successfully...");
+        navigate("/")
       } catch (error) {
         toast.error(
           error.response?.data?.message ||

@@ -12,9 +12,15 @@ const addTocart = asyncHandler(async (req, res) => {
     throw new Apierror(400, "Product Id is required..");
   }
 
+  quantity = Number(quantity ?? 1);
+
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    throw new Apierror(400, "Invalid quantity");
+  }
+
   const product = await Product.findById(productId);
 
-  console.log(product.images?.[0]?.url);
+  // console.log(product.images?.[0]?.url);
 
   if (!product) {
     throw new Apierror(404, "Product not found..");
@@ -24,59 +30,105 @@ const addTocart = asyncHandler(async (req, res) => {
     throw new Apierror(400, "Product is out of stock..");
   }
 
+  if (quantity > product.stock) {
+    throw new Apierror(400, "Insufficient stock");
+  }
+
   const price =
     product.discount_price > 0 ? product.discount_price : product.price;
 
-  let cart = await Cart.findOne({
-    user: req.user._id,
-  }).populate("items.product");
-
-  if (!cart) {
-    cart = await Cart.create({
-      user: req.user._id,
-      items: [
-        {
-          product: product._id,
-          quantity: quantity,
-          price,
-          images: product.images?.[0]?.url,
+  //find cart..
+  let cart = await Cart.updateOne(
+    { user: req.user._id },
+    {
+      $setOnInsert: {
+        // if no cart existed insert in cart
+        user: req.user._id,
+        items: [],
+        totalprice: 0,
+      },
+    },
+    { upsert: true, new: true },
+  );
+  let updatecart;
+  if (cart.upsertedCount) {
+    // no cart existed so push element in cart
+    updatecart = await Cart.findOneAndUpdate(
+      { user: req.user._id },
+      {
+        $push: {
+          items: {
+            product: product._id,
+            quantity: quantity,
+            price,
+            images: product.images?.[0]?.url,
+          },
         },
-      ],
-      totalprice: price,
-    });
-    await cart.populate("items.product");
-  } else {
-    const existingItem = cart.items.find(
-      (item) => item.product._id.toString() === productId,
+        $inc: {
+          totalprice: price * quantity,
+        },
+      },
+
+      { upsert: true, new: true },
     );
-
-    if (existingItem) {
-      if (existingItem.quantity >= product.stock) {
-        throw new Apierror(400, "Maximum available stock reached..");
-      }
-
-      existingItem.quantity += quantity;
-    } else {
-      cart.items.push({
-        product: product._id,
-        quantity: quantity,
-        price,
-        images: product.images?.[0]?.url,
-      });
-    }
-
-    cart.totalprice = cart.items.reduce(
-      (total, item) => total + item.price * item.quantity,
-      0,
-    );
-
-    await cart.save();
-    await cart.populate("items.product");
   }
+
+  // if cart exist and product doesnot exist ????
+
+  // await cart.populate("items.product");
+  else {
+    // cart exist increase quatity + check quatity less than stock
+    updatecart = await Cart.findOneAndUpdate(
+      {
+        user: req.user._id,
+        items: {
+          $elemMatch: {
+            product: productId,
+            quantity: { $lte: product.stock - quantity },
+          },
+        },
+      },
+      {
+        $inc: {
+          "items.$.quantity": quantity,
+          totalprice: price * quantity,
+        },
+      },
+      { new: true },
+    );
+
+    if (!updatecart) {
+      //product not existed or quatity exceeds..
+      updatecart = await Cart.findOneAndUpdate(
+        { user: req?.user?._id, "items.product": { $ne: productId } },
+        {
+          $push: {
+            items: {
+              product: product._id,
+              quantity: quantity,
+              price,
+              images: product.images?.[0]?.url,
+            },
+          },
+          $inc: {
+            totalprice: price * quantity,
+          },
+        },
+        { new: true },
+      );
+      if (!updatecart) {
+        throw new Apierror(400, "Insufficient stock");
+      }
+    }
+  }
+
+  await updatecart.populate("items.product");
 
   return res
     .status(200)
-    .json(new ApiResponse(200, cart, "Product added to cart successfully..."));
+    .json(
+      new ApiResponse(200, updatecart, "Product added to cart successfully..."),
+    );
 });
 
 const removeTocart = asyncHandler(async (req, res) => {
@@ -87,6 +139,10 @@ const removeTocart = asyncHandler(async (req, res) => {
   const cart = await Cart.findOne({
     user: req.user._id,
   });
+
+  if (!cart) {
+    throw new Apierror(404, "Cart not found");
+  }
   const item = cart.items.find((item) => item.product.toString() === productId);
 
   if (!item) {
@@ -95,88 +151,32 @@ const removeTocart = asyncHandler(async (req, res) => {
 
   const price = item.price;
   const quantity = item.quantity;
-  const totalprice = cart.totalprice;
 
-  const newprice = totalprice - price * quantity;
-
-  cart.totalprice = newprice;
-
-  const cartItems = cart.items.filter(
-    (items) => items.product.toString() !== productId,
+  const updatecart = await Cart.findOneAndUpdate(
+    {
+      user: req.user._id,
+      "items.product": productId,
+    },
+    {
+      $pull: {
+        items: { product: productId },
+      },
+      $inc: {
+        totalprice: -price * quantity,
+      },
+    },
+    { new: true },
   );
 
-  cart.items = cartItems;
+  if (!updatecart) {
+    throw new Apierror(404, "Product not found");
+  }
 
-  await cart.save();
-  await cart.populate("items.product");
+  await updatecart.populate("items.product");
 
   return res
     .status(200)
-    .json(new ApiResponse(200, cart, "Cart delete sucesfully.."));
-});
-
-const updateTocart = asyncHandler(async (req, res) => {
-  const { productId } = req?.params;
-  const { changequantity } = req.body;
-
-  if (!productId) {
-    throw new Apierror(404, "productId is required...");
-  }
-
-  if (!changequantity) {
-    throw new Apierror(404, "quantity is required..");
-  }
-
-  // if (!Number.isInteger(quantity) || quantity < 1) {
-  //   throw new Apierror(400, "Quantity must be a positive integer");
-  // }
-
-  const product = await Product.findById(productId);
-
-  if (!product) {
-    throw new Apierror(404, "Product not found..");
-  }
-
-  if (!product.isActive) {
-    throw new Apierror(400, "product is not active...");
-  }
-  const cart = await Cart.findOne({ user: req.user._id }).populate(
-    "items.product",
-  );
-
-  if (!cart) {
-    throw new Apierror(404, "No cart exist");
-  }
-
-  const item = cart.items.find(
-    (item) => item.product._id.toString() === productId,
-  );
-
-  if (!item) {
-    throw new Apierror(404, "item not found in cart");
-  }
-  const prevquantity = item.quantity;
-
-  const newquantity = prevquantity + changequantity;
-
-  if (product.stock < newquantity) {
-    throw new Apierror(400, "product stock is exceed..");
-  }
-  if (newquantity == 0) {
-    cart.items = cart.items.filter(
-      (item) => item.product._id.toString() !== productId.toString(),
-    );
-  } else {
-    const price = item.price;
-    const totalprice = cart.totalprice;
-    const newprice = totalprice - price * prevquantity + price * newquantity;
-    item.quantity = newquantity;
-    cart.totalprice = newprice;
-  }
-  await cart.save();
-  return res
-    .status(200)
-    .json(new ApiResponse(200, cart, "Cart update sucessfully.."));
+    .json(new ApiResponse(200, updatecart, "Cart delete sucesfully.."));
 });
 
 const getcart = asyncHandler(async (req, res) => {
@@ -201,4 +201,4 @@ const clearcart = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, cart, "All cart delete Sucessfully.."));
 });
-export { addTocart, removeTocart, updateTocart, getcart, clearcart };
+export { addTocart, removeTocart, getcart, clearcart };

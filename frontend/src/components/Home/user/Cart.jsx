@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { Minus, MinusIcon, Plus, PlusIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../../lib/axios";
@@ -16,20 +16,27 @@ function Cart() {
     return acc + order.quantity * order.price;
   }, 0);
 
-  async function updateQuantity(id, change) {
+  async function updateQuantity(id, quantity) {
     try {
-      const response = await api.post(`cart/updateCart/${id}`, {
-        changequantity: change,
+      const response = await api.post(`cart/addTocart`, {
+        productId:id,
+        changequantity: quantity,
       });
       dispatch(setCart(response?.data?.data || []));
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Something went wrong");
+      
+      toast.error(error?.response?.data?.message || error?.message||"Something went wrong");
     }
   }
 
   async function removeItem(id) {
-    const response = await api.delete(`cart/removeCart/${id}`);
-    dispatch(setCart(response?.data?.data || []));
+    try {
+      const response = await api.delete(`cart/removeCart/${id}`);
+      dispatch(setCart(response?.data?.data || []));
+    } catch (error) {
+        
+      toast.error(error?.response?.data?.message || error?.message||"Something went wrong"); 
+    }
   }
 
   return (
@@ -102,7 +109,7 @@ function Cart() {
                           onClick={() => updateQuantity(item.product._id, -1)}
                           className="inline-flex h-9 w-9 items-center justify-center text-stone-600 transition hover:bg-stone-100"
                         >
-                          <Minus
+                          <MinusIcon
                             aria-hidden="true"
                             size={16}
                           />
@@ -116,7 +123,7 @@ function Cart() {
                           onClick={() => updateQuantity(item.product._id, 1)}
                           className="inline-flex h-9 w-9 items-center justify-center text-stone-600 transition hover:bg-stone-100"
                         >
-                          <Plus
+                          <PlusIcon
                             aria-hidden="true"
                             size={16}
                           />

@@ -17,6 +17,7 @@ import Categories from "../components/features/categories.jsx";
 import CheckoutOrder from "../components/features/placedOrder.jsx";
 import ProfileEdit from "../components/features/ProfileEdit.jsx";
 import AdminAllProduct from "../components/Home/admin/AllProduct.jsx";
+import OTPVerify from "../components/auth/OTPVerify/OTPVerify.jsx";
 
 const router = createBrowserRouter([
   {
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
       {
         path: "/signout",
         element: <Signout />,
+      },
+      {
+        path: "/verify",
+        element: <OTPVerify />,
       },
       {
         path: "/profile",
@@ -88,9 +93,9 @@ const router = createBrowserRouter([
         element: <ProfileEdit />,
       },
       {
-        path:"/admin/AllProduct",
-        element:<AdminAllProduct/>
-      }
+        path: "/admin/AllProduct",
+        element: <AdminAllProduct />,
+      },
     ],
   },
 ]);

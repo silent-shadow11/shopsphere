@@ -3,6 +3,7 @@ import api from "../../../lib/axios";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../../loaders/spinner";
+import { useNavigate } from "react-router-dom";
 
 function Signin() {
   const fieldClassName =
@@ -15,6 +16,8 @@ function Signin() {
   const [fullname, setFullname] = useState("");
   const [role, setRole] = useState("user");
   const [loading, setLoading] = useState(false);
+
+  const navigate=useNavigate()
 
   useEffect(() => {
     if (!avatarFile) {
@@ -47,6 +50,7 @@ function Signin() {
       console.log(response);
 
       toast.success("Otp send Sucessfully...");
+      navigate("/verify")
     } catch (error) {
       console.log(error);
 

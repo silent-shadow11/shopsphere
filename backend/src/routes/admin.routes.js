@@ -3,13 +3,9 @@ import { upload } from "../middleware/multer.middleware.js";
 import {
   AddProductImage,
   DeleteProductImage,
-
   getAllProductAdmin,
-
   getOrderAdmin,
-
   getTotalSales,
-
   productAdd,
   productRemove,
   SetDiscountprice,
@@ -44,11 +40,12 @@ router
 
 router.route("/Updatestock/:productId").post(AcessTokenverifyJWT, updateStock);
 
-router.route("/getAllproductAdmin").get(AcessTokenverifyJWT,getAllProductAdmin)
+router
+  .route("/getAllproductAdmin")
+  .get(AcessTokenverifyJWT, getAllProductAdmin);
 
-router.route("/getAllorderAdmin").get(AcessTokenverifyJWT,getOrderAdmin)
+router.route("/getAllorderAdmin").get(AcessTokenverifyJWT, getOrderAdmin);
 
-router.route("/getTotalSales").get(AcessTokenverifyJWT,getTotalSales)
-
+router.route("/getTotalSales").get(AcessTokenverifyJWT, getTotalSales);
 
 export default router;

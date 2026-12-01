@@ -18,7 +18,7 @@ const productAdd = asyncHandler(async (req, res) => {
     throw new Apierror(403, "Only admin can acess..");
   }
 
-  const { name, description, price, category, brand, stock } = req.body;
+  const { name, description, price, category, brand, stock,discount_price } = req.body;
 
   if (
     [name, description, category].some((field) => !field || field.trim() === "")
@@ -26,6 +26,13 @@ const productAdd = asyncHandler(async (req, res) => {
     throw new Apierror(400, "All fields are required");
   }
   if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
+    throw new Apierror(
+      400,
+      "Price should be Number and greater than eqaul to 0",
+    );
+  }
+
+    if (!Number.isFinite(Number(discount_price)) || Number(discount_price) <= 0) {
     throw new Apierror(
       400,
       "Price should be Number and greater than eqaul to 0",
@@ -78,6 +85,8 @@ const productAdd = asyncHandler(async (req, res) => {
       "Product already existed . you can increase product stocks..",
     );
   }
+  // console.log(ProductImage);
+  
 
   const UploadProductUrl = await Promise.all(
     ProductImage.map(async (file) => {
@@ -86,12 +95,15 @@ const productAdd = asyncHandler(async (req, res) => {
         filePath,
         `Product/${category}/${name}`,
       );
+      console.log(filePath);
+      
       return {
         url: result.secure_url,
         public_id: result.public_id,
       };
     }),
   );
+  // console.log(UploadProductUrl)
 
   const saveProduct = await Product.create({
     admin: user._id,
@@ -101,8 +113,9 @@ const productAdd = asyncHandler(async (req, res) => {
     stock: Number(stock) ?? 1,
     sku: crypto.randomUUID(),
     price: Number(price) ?? 0,
-    brand: brand,
+    brand: brand||"Unknown",
     category: NewCategroy._id,
+    discount_price:discount_price||0
   });
 
   return res
@@ -473,14 +486,16 @@ const getTotalSales = asyncHandler(async (req, res) => {
     "items.product": { $in: productIds },
   });
 
-
-  const Totalsales=orders.reduce((total,order)=>total+=order.totalAmount)
+  const Totalsales = orders.reduce(
+    (total, order) => (total += order.totalAmount),
+  );
 
   return res
     .status(200)
-    .json(new ApiResponse(200, Totalsales, "(Admin)Orders fetch sucessfully.."));
+    .json(
+      new ApiResponse(200, Totalsales, "(Admin)Orders fetch sucessfully.."),
+    );
 });
-
 
 export {
   productAdd,
@@ -492,5 +507,5 @@ export {
   updateStock,
   getAllProductAdmin,
   getOrderAdmin,
-  getTotalSales
+  getTotalSales,
 };

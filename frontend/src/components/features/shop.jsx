@@ -8,6 +8,8 @@ import { setCart } from "../../redux/slice/AuthSilce";
 import { setProduct } from "../../redux/slice/ProductSilce";
 
 function Shop() {
+  const [isAdding, setIsAdding] = useState(false);
+
   const dispatch = useDispatch();
   const { id } = useParams();
   useEffect(() => {
@@ -16,18 +18,18 @@ function Shop() {
       fetchCategoryProduct = async (id) => {
         try {
           const response = await api.get(`users/getallCategoryProduct/${id}`);
-          dispatch(setProduct(response?.data?.data||[]));
+          dispatch(setProduct(response?.data?.data || []));
         } catch (error) {
-          console.error(error)
+          console.error(error);
         }
       };
     } else {
       fetchCategoryProduct = async () => {
         try {
           const response = await api.get("/users/getallproduct");
-          dispatch(setProduct(response?.data?.data||[]));
+          dispatch(setProduct(response?.data?.data || []));
         } catch (error) {
-          console.error(error)
+          console.error(error);
         }
       };
     }
@@ -35,15 +37,15 @@ function Shop() {
     fetchCategoryProduct(id);
   }, [id, dispatch]);
 
-
-
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
   const handleaddTocart = async (product) => {
+    if (isAdding) return;
     console.log(product);
     const productId = product?._id;
     const quantity = 1;
     try {
+      setIsAdding(true);
       const response = await api.post("/cart/addTocart", {
         productId,
         quantity,
@@ -51,10 +53,12 @@ function Shop() {
       dispatch(setCart(response?.data?.data || []));
       toast.success("🛒 Product Added to Cart!");
     } catch (error) {
-      dispatch(setCart([]));
-      toast.error("❌ Failed to Add to Cart");
+      console.log(error.response);
+      
+      toast.error(error?.response?.data?.message||error?.message||"❌ Failed to Add to Cart");
+    } finally {
+      setIsAdding(false);
     }
-    
   };
   return (
     <main className="min-h-screen bg-[#F7F6F2] px-5 py-10 text-[#1C1917] sm:px-8 sm:py-16">
@@ -82,21 +86,23 @@ function Shop() {
 
         <div className="mt-10 flex flex-col gap-4 border-y border-[#E7E5E4] py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="category-scrollbar flex gap-2 overflow-x-auto pb-2 lg:pb-1">
-             <Link to={"/shop/all"}
-                key="all"
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                  id==="all"?
-                    "bg-[#064E3B] text-white"
-                  : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
-                }`}
-              >
-                All
-              </Link>
+            <Link
+              to={"/shop/all"}
+              key="all"
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+                id === "all" ?
+                  "bg-[#064E3B] text-white"
+                : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
+              }`}
+            >
+              All
+            </Link>
             {categories.map((category, index) => (
-              <Link to={`/shop/${category?._id}`}
+              <Link
+                to={`/shop/${category?._id}`}
                 key={category._id}
                 className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                  category._id===id ?
+                  category._id === id ?
                     "bg-[#064E3B] text-white"
                   : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
                 }`}
@@ -138,6 +144,7 @@ function Shop() {
                   )}
                 </Link>
                 <button
+                  disabled={isAdding}
                   type="button"
                   onClick={() => handleaddTocart(product)}
                   aria-label={`Add ${product?.name} to cart`}
@@ -161,7 +168,7 @@ function Shop() {
                 <p className="whitespace-nowrap text-sm font-medium text-[#1C1917]">
                   ₹
                   {Number(
-                    product?.discount_price ?? product.price ?? 0,
+                    product?.discount_price || product.price || 0,
                   ).toLocaleString("en-IN")}
                 </p>
               </div>
