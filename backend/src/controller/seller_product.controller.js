@@ -18,7 +18,8 @@ const productAdd = asyncHandler(async (req, res) => {
     throw new Apierror(403, "Only admin can acess..");
   }
 
-  const { name, description, price, category, brand, stock,discount_price } = req.body;
+  const { name, description, price, category, brand, stock, discount_price } =
+    req.body;
 
   if (
     [name, description, category].some((field) => !field || field.trim() === "")
@@ -32,7 +33,7 @@ const productAdd = asyncHandler(async (req, res) => {
     );
   }
 
-    if (!Number.isFinite(Number(discount_price)) || Number(discount_price) <= 0) {
+  if (!Number.isFinite(Number(discount_price)) || Number(discount_price) <= 0) {
     throw new Apierror(
       400,
       "Price should be Number and greater than eqaul to 0",
@@ -86,7 +87,6 @@ const productAdd = asyncHandler(async (req, res) => {
     );
   }
   // console.log(ProductImage);
-  
 
   const UploadProductUrl = await Promise.all(
     ProductImage.map(async (file) => {
@@ -96,7 +96,7 @@ const productAdd = asyncHandler(async (req, res) => {
         `Product/${category}/${name}`,
       );
       console.log(filePath);
-      
+
       return {
         url: result.secure_url,
         public_id: result.public_id,
@@ -113,9 +113,9 @@ const productAdd = asyncHandler(async (req, res) => {
     stock: Number(stock) ?? 1,
     sku: crypto.randomUUID(),
     price: Number(price) ?? 0,
-    brand: brand||"Unknown",
+    brand: brand || "Unknown",
     category: NewCategroy._id,
-    discount_price:discount_price||0
+    discount_price: discount_price || 0,
   });
 
   return res
@@ -420,10 +420,16 @@ const getAllProductAdmin = asyncHandler(async (req, res) => {
 
   const product = await Product.find({
     admin: user._id,
-  }).populate("category");
+  })
+    .sort({ createdAt: -1 ,_id:-1})
+    .populate("category");
+
+    console.log(product);
+    
+
 
   if (!product) {
-    throw new Apierror(404, "Product not foul upnd..");
+    throw new Apierror(404, "Product not found..");
   }
 
   return res
@@ -454,7 +460,7 @@ const getOrderAdmin = asyncHandler(async (req, res) => {
 
   const orders = await Order.find({
     "items.product": { $in: productIds },
-  });
+  }).sort({createdAt:-1});
 
   return res
     .status(200)

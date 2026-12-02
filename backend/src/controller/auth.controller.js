@@ -87,13 +87,18 @@ const generatedRefreshToken = async (req, userid) => {
     .createHash("sha256")
     .update(refreshToken)
     .digest("hex");
-  await session.updateOne({
-    refreshTokenHash: hashedRefreshToken,
-  });
+  try {
+    await session.updateOne({
+      refreshTokenHash: hashedRefreshToken,
+    });
+  } catch (error) {
+    await Session.findByIdAndDelete(session._id);
+    throw new Apierror(400, "Session Create Failed..");
+  }
   return { refreshToken, hashedRefreshToken, session };
 };
 
-const rotateRefreshAcessToken = async (session) => {
+const rotateRefreshAcessToken = async (session, oldhash) => {
   const refreshToken = jwt.sign(
     {
       id: session.user,
@@ -104,25 +109,58 @@ const rotateRefreshAcessToken = async (session) => {
       expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
     },
   );
-  
 
   const hashedRefreshToken = crypto
     .createHash("sha256")
     .update(refreshToken)
     .digest("hex");
 
-  session.refreshTokenHash = hashedRefreshToken;
-  await session.save();
+  const updatedSession = await Session.findOneAndUpdate(
+    {
+      _id: session._id,
+      refreshTokenHash: oldhash,
+      revoked: false,
+    },
+    {
+      $set: {
+        refreshTokenHash: hashedRefreshToken,
+      },
+    },
+    { new: true },
+  );
 
-  const accessToken = await generatedAcessToken(refreshToken);
+  if (!updatedSession) {
+    throw new Apierror(401, "Refresh Token Already Used");
+  }
 
+  const accessToken = jwt.sign(
+    {
+      sessionId: updatedSession._id,
+      id: updatedSession.user,
+    },
+    process.env.ACESS_TOKEN_SECRET,
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRY },
+  );
   return { refreshToken, accessToken };
 };
 
 const verifyUser = asyncHandler(async (req, res) => {
-  const { refreshToken, accessToken } =
-    await rotateRefreshAcessToken(req.session);
-    
+  const oldRefreshToken = req.cookies?.refreshToken;
+
+  if (!oldRefreshToken) {
+    throw new Apierror(401, "Refresh Token required");
+  }
+
+  const oldHash = crypto
+    .createHash("sha256")
+    .update(oldRefreshToken)
+    .digest("hex");
+
+  const { refreshToken, accessToken } = await rotateRefreshAcessToken(
+    req.session,
+    oldHash,
+  );
+
   return res
     .cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -134,7 +172,7 @@ const verifyUser = asyncHandler(async (req, res) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge:  1*24*60*60* 1000,
+      maxAge: 1 * 24 * 60 * 60 * 1000,
     })
     .status(200)
     .json({
@@ -154,7 +192,7 @@ const sendOtptoUser = asyncHandler(async (req, res) => {
     throw new Apierror(400, "All fields are required");
   }
 
-  const avatarLocalPath = req?.files?.avatar[0]?.path;
+  const avatarLocalPath = req?.files?.avatar?.[0]?.path;
 
   //check existed user
   const existUser = await User.findOne({
@@ -197,8 +235,21 @@ const sendOtptoUser = asyncHandler(async (req, res) => {
       },
     );
   } catch (error) {
+    if (uploadImageResponse?.public_id) {
+      try {
+        await cloudinary.uploader.destroy(uploadImageResponse.public_id);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
     if (error?.code === 11000) {
       throw new Apierror(409, "Username or email already exists");
+    } else {
+      throw new Apierror(
+        400,
+        error?.response?.message || "something went wrong..",
+      );
     }
   }
 
@@ -219,7 +270,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
   const { email } = req.body;
 
   const pendingUser = await PendingRegistration.findOneAndUpdate(
-    { email },
+    { email, isverified: false },
     {
       $set: {
         isverified: true,
@@ -473,5 +524,5 @@ export {
   registerUser,
   verifyOtp,
   rotateRefreshAcessToken,
-  verifyUser
+  verifyUser,
 };

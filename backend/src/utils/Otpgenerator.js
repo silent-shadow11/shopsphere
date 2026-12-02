@@ -9,56 +9,66 @@ import { ApiResponse } from "./ApiResponse.js";
 import { PendingRegistration } from "../models/pendingRegistration.model.js";
 
 const Otpgenerator = async (email, prevAttempt = 0) => {
-  let prevOTP;
   try {
-    prevOTP = await OtpModel.findOne({ email: email });
+    await OtpModel.updateOne(
+      { email },
+      {
+        $setOnInsert: {
+          email,
+          attempts: 0,
+          createdAt: new Date(0),
+        },
+      },
+      { upsert: true },
+    );
   } catch (error) {
-    throw new Apierror(500, "database Error");
+    throw new Apierror(500, "Database Error");
   }
-  if (prevOTP) {
-    const currentTime = Date.now();
-    const createdTime = prevOTP.createdAt.getTime();
 
-    const cooldown = 1 * 60 * 1000;
-
-    if (currentTime - createdTime < cooldown) {
-      throw new Apierror(
-        429,
-        "Please wait 5 minutes before requesting a new OTP",
-      );
-    }
-
-    try {
-      await OtpModel.deleteOne({ _id: prevOTP._id });
-    } catch (error) {
-      throw new Apierror(500, "database Error");
-    }
-  }
-  // Asynchronous
+  //create Otp...
   const otpData = randomInt(100000, 1000000);
   const HashedOtp = crypto
     .createHash("sha256")
     .update(String(otpData))
     .digest("hex");
-  let OTP = null;
-  try {
-    OTP = await OtpModel.create({
-      email: email,
-      otp: HashedOtp,
-      attempts: prevAttempt + 1,
-      expireAt: new Date(Date.now() + 5 * 60 * 1000),
-    });
 
+  let OTP = null;
+  const now = new Date();
+  try {
+    OTP = await OtpModel.findOneAndUpdate(
+      {
+        email: email,
+        createdAt: {
+          $lte: new Date(now.getTime() - 5 * 60 * 1000),
+        },
+      },
+      {
+        $set: {
+          otp: HashedOtp,
+          expireAt: new Date(Date.now() + 5 * 60 * 1000),
+          createdAt: now,
+        },
+        $inc: {
+          attempts: 1,
+        },
+      },
+      { new: true },
+    );
   } catch (error) {
     throw new Apierror(500, "Unexpected database Error");
   }
 
-
+  if (!OTP) {
+    throw new Apierror(
+      429,
+      "Please wait 5 minutes before requesting a new OTP",
+    );
+  }
   /// send email
 
-// Send email using Gmail API
-try {
-  const html = `
+  // Send email using Gmail API
+  try {
+    const html = `
     <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 20px auto; padding: 30px; border: 1px solid #e5e7eb; border-radius: 12px;">
 
       <h1 style="text-align: center; color: #2563eb;">
@@ -102,28 +112,22 @@ try {
     </div>
   `;
 
-  const info = await sendEmail(
-    email,
-    "Verify Your Email - ShopSphere",
-    html
-  );
+    const info = await sendEmail(email, "Verify Your Email - ShopSphere", html);
 
-  console.log("Email sent successfully:", info.id);
+    console.log("Email sent successfully:", info.id);
 
-  return OTP;
+    return OTP;
+  } catch (err) {
+    console.error("Email sending failed:", err.message);
 
-} catch (err) {
-  console.error("Email sending failed:", err.message);
+    if (OTP) {
+      await OtpModel.deleteOne({ _id: OTP._id,otp:HashedOtp });
+    }
 
+    await PendingRegistration.findOneAndDelete({ email });
 
-  if (OTP) {
-    await OtpModel.deleteOne({ _id: OTP._id });
+    throw new Apierror(500, "Unable to send verification email");
   }
-
-  await PendingRegistration.findOneAndDelete({ email });
-
-  throw new Apierror(500, "Unable to send verification email");
-}
 };
 
 export { Otpgenerator };
