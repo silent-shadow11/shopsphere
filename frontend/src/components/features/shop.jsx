@@ -53,9 +53,15 @@ function Shop() {
       dispatch(setCart(response?.data?.data || []));
       toast.success("🛒 Product Added to Cart!");
     } catch (error) {
-      console.log(error.response);
-      
-      toast.error(error?.response?.data?.message||error?.message||"❌ Failed to Add to Cart");
+      if (error.status === 401) {
+        toast.error("Unauthorized Access..");
+      } else {
+        toast.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "❌ Failed to Add to Cart",
+        );
+      }
     } finally {
       setIsAdding(false);
     }

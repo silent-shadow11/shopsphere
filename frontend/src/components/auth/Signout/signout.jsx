@@ -2,7 +2,7 @@ import { toast } from "react-toastify";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import api from "../../../lib/axios";
 import { useDispatch } from "react-redux";
-import { setLogin, setProfile } from "../../../redux/slice/AuthSilce";
+import { setCart, setLogin, setProfile } from "../../../redux/slice/AuthSilce";
 import { useState } from "react";
 import Spinner from "../../loaders/spinner";
 import { useNavigate } from "react-router-dom";
@@ -18,6 +18,7 @@ function Signout() {
       await api.get("users/logout");
       dispatch(setLogin(false));
       dispatch(setProfile(null));
+      dispatch(setCart([]))
       toast.success("Logout sucessfully...");
       navigate('/')
     } catch (error) {

@@ -27,7 +27,6 @@ function ProfileEdit() {
     setLoading(true)
     if(!fullname && !username && !avatarPreview){
         toast.error("Minimum 1 field to require")
-        setLoading(false)
     }
     if (fullname || username) {
       try {
@@ -42,7 +41,6 @@ function ProfileEdit() {
         console.error("Account update failed...");
         toast.error("Update failed...");
       }
-      setLoading(false)
     }
 
     if (avatarPreview) {
@@ -58,6 +56,7 @@ function ProfileEdit() {
         toast.error("Update failed...");
       }
     }
+    setLoading(false)
   };
 
   return (

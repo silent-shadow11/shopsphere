@@ -10,7 +10,8 @@ function AllProduct() {
     const fetchProduct = async () => {
       try {
         const response = await api.get("/admin/getAllproductAdmin");
-        // console.log(response?.data?.data);
+        const data = response?.data?.data || [];
+        console.log("Latest product:", data[0]?.name, data[0]?.createdAt);
         dispatch(setAdminProduct(response?.data?.data || []));
       } catch (error) {
         console.error(error);
@@ -20,13 +21,16 @@ function AllProduct() {
   }, []);
   const product = useSelector((state) => state.admin.adminproduct);
   console.log(product);
-  
+
   return (
     <main className="min-h-screen bg-[#f7f6f2] px-5 py-10 smp:px-8 sm:py-14">
       <div className="mx-auto max-w-7xl">
-        <p className="inline-flex items-center gap-2 text-sm font-medium text-stone-600">
+        <Link
+          to={"/admin"}
+          className="inline-flex items-center gap-2 text-sm font-medium text-stone-600"
+        >
           <span aria-hidden="true">←</span> Back to overview
-        </p>
+        </Link>
 
         <header className="mt-6 flex flex-col justify-between gap-5 border-b border-stone-300 pb-7 sm:flex-row sm:items-end">
           <div>
@@ -41,9 +45,9 @@ function AllProduct() {
             </p>
           </div>
           <Link to={"/addToProduct"}>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white">
-            <span aria-hidden="true">+</span> Add a product
-          </span>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white">
+              <span aria-hidden="true">+</span> Add a product
+            </span>
           </Link>
         </header>
 
@@ -86,9 +90,8 @@ function AllProduct() {
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center bg-[#e8ddd0] text-2xl">
                       <img
-                      src= {item.images?.[0]?.url}
-                      alt={item.name}
-                      
+                        src={item.images?.[0]?.url}
+                        alt={item.name}
                       />
                     </div>
 
@@ -99,6 +102,10 @@ function AllProduct() {
 
                       <p className="mt-1 text-xs text-stone-500">
                         SKU · {item.sku}
+                      </p>
+
+                      <p className="mt-1 text-xs text-stone-500">
+                        Qty: {item.stock ?? 0}
                       </p>
                     </div>
                   </div>
@@ -124,7 +131,10 @@ function AllProduct() {
                     {item.stock} in stock
                   </p>
 
-                  <Link to={`/admin/editProduct/${item._id}`} className="w-fit text-left text-sm font-medium text-stone-700 underline-offset-2 hover:underline lg:text-right">
+                  <Link
+                    to={`/admin/editProduct/${item._id}`}
+                    className="w-fit text-left text-sm font-medium text-stone-700 underline-offset-2 hover:underline lg:text-right"
+                  >
                     Edit product
                   </Link>
                 </article>

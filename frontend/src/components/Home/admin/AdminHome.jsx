@@ -53,17 +53,17 @@ function AdminHome() {
 
     fetchOrder();
     fetchProduct();
-  }, [dispatch]);
+  }, []);
   const AdminProduct = useSelector((state) => state.admin.adminproduct);
   const AdminOrder = useSelector((state) => state.admin.adminorder);
   console.log(AdminOrder);
   // console.log(typeof AdminOrder?.[0].items);
 
-  const Totalsales=AdminOrder?.filter(order=>order.orderStatus=="paid").reduce((total,order)=>total+=order.totalAmount,0)
+  const Totalsales = AdminOrder?.filter(
+    (order) => order.orderStatus == "paid",
+  ).reduce((total, order) => (total += order.totalAmount), 0);
 
-  const Totalcustomer=new Set(AdminOrder?.map(order=>order.user)).size
-
-  
+  const Totalcustomer = new Set(AdminOrder?.map((order) => order.user)).size;
 
   const overviewCards = [
     { label: "Total sales", value: Totalsales, note: "Sales summary" },
@@ -169,58 +169,133 @@ function AdminHome() {
                   Connect the orders data source to see store activity.
                 </p>
               </div>
-            : <div className="divide-y divide-stone-200">
-                {AdminOrder?.slice(0, 2).map((order, index) => (
-                  <article
-                    key={order._id}
-                    className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="flex min-w-0 items-center gap-4">
-                      {order.items?.[0]?.image ?
-                        <div className="flex shrink-0 -space-x-3">
-                          {order.items.map((item, itemIndex) => (
-                            <img
-                              key={`${item.product || item.name}-${itemIndex}`}
-                              src={item.image}
-                              alt={item.name || "Ordered product"}
-                              className="h-14 w-14 border-2 border-white bg-stone-100 object-cover"
-                            />
-                          ))}
-                        </div>
-                      : <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-stone-200 bg-stone-100 text-sm font-medium text-stone-500">
-                          {index + 1}
-                        </div>
-                      }
-                      <div className="min-w-0 text-left">
-                        <p className="text-xs text-stone-500">
-                          Order #{index + 1}
-                        </p>
-                        <p className="mt-1 truncate text-sm font-medium text-stone-900">
-                          {order.items?.[0]?.name || "Order details"}
-                        </p>
-                        <p className="mt-1 text-xs text-stone-500">
-                          Qty: {order.items?.[0]?.quantity || 1}
-                          {order.items?.length > 1 &&
-                            ` + ${order.items.length - 1} more`}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 text-left sm:block sm:text-right">
+            : <div className="grid gap-4 lg:grid-cols-2">
+                {AdminOrder?.slice(0, 2).map((order, index) => {
+                  const items = order.items || [];
+                  const formattedDate =
+                    order.createdAt ?
+                      new Date(order.createdAt).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "Date unavailable";
+                  const isPaid =
+                    order.paymentStatus?.toLowerCase() === "paid" ||
+                    order.paymentStatus?.toLowerCase() === "completed";
+
+                  return (
+                    <article
+                      key={order._id}
+                      className="flex flex-col justify-between border border-stone-200 bg-stone-50/40 p-5 sm:p-6"
+                    >
                       <div>
-                        <p className="text-xs text-stone-500">Total value</p>
-                        <p className="mt-1 text-sm font-medium text-stone-900">
-                          ₹
-                          {Number(order.totalAmount || 0).toLocaleString(
-                            "en-IN",
-                          )}
+                        <p className="border-b border-stone-200 pb-3 text-sm font-semibold tracking-wide text-stone-900">
+                          Order #{order._id ? order._id.slice(0, 8) : index + 1}
                         </p>
+
+                        <dl className="mt-4 space-y-2.5 text-sm">
+                          <div className="grid grid-cols-[90px_1fr] gap-2">
+                            <dt className="text-stone-500">Customer:</dt>
+                            <dd className="font-medium text-stone-900">
+                              {order.customer?.name || "Customer"}
+                            </dd>
+                          </div>
+
+                          <div className="grid grid-cols-[90px_1fr] gap-2">
+                            <dt className="pt-1 text-stone-500">Product:</dt>
+                            <dd className="space-y-2 font-medium text-stone-900">
+                              {items.length > 0 ?
+                                items.map((item, itemIndex) => (
+                                  <div
+                                    key={`${item.product || item.name}-${itemIndex}`}
+                                    className="flex min-w-0 items-center gap-3"
+                                  >
+                                    {item.image ?
+                                      <img
+                                        src={item.image}
+                                        alt={item.name || "Ordered product"}
+                                        className="h-10 w-10 shrink-0 border border-stone-200 bg-stone-100 object-cover"
+                                      />
+                                    : <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-stone-200 bg-stone-100 text-xs font-medium text-stone-500">
+                                        {itemIndex + 1}
+                                      </div>
+                                    }
+                                    <div className="min-w-0">
+                                      <p className="truncate">
+                                        {item.name || "Ordered product"}
+                                      </p>
+                                      <p className="text-xs font-normal text-stone-500">
+                                        Qty: {item.quantity || 1}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))
+                              : <p>Order details</p>}
+                            </dd>
+                          </div>
+
+                          <div className="grid grid-cols-[90px_1fr] gap-2 pt-1">
+                            <dt className="text-stone-500">Items:</dt>
+                            <dd className="text-stone-800">
+                              {items.length}{" "}
+                              {items.length === 1 ? "Product" : "Products"}
+                            </dd>
+                          </div>
+
+                          <div className="grid grid-cols-[90px_1fr] gap-2">
+                            <dt className="text-stone-500">Date:</dt>
+                            <dd className="text-stone-800">{formattedDate}</dd>
+                          </div>
+
+                          <div className="grid grid-cols-[90px_1fr] gap-2 pt-1">
+                            <dt className="text-stone-500">Total:</dt>
+                            <dd className="font-semibold text-stone-900">
+                              ₹
+                              {Number(order.totalAmount || 0).toLocaleString(
+                                "en-IN",
+                              )}
+                            </dd>
+                          </div>
+
+                          <div className="grid grid-cols-[90px_1fr] items-center gap-2 pt-1">
+                            <dt className="text-stone-500">Payment:</dt>
+                            <dd>
+                              <span
+                                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                  isPaid ?
+                                    "bg-emerald-50 text-emerald-800"
+                                  : "bg-amber-50 text-amber-800"
+                                }`}
+                              >
+                                {order.paymentStatus || "Pending"}
+                              </span>
+                            </dd>
+                          </div>
+
+                          <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+                            <dt className="text-stone-500">Status:</dt>
+                            <dd>
+                              <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                                {order.orderStatus || "Ordered"}
+                              </span>
+                            </dd>
+                          </div>
+                        </dl>
                       </div>
-                      <p className="mt-2 w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 sm:ml-auto">
-                        {order.orderStatus || "Ordered"}
-                      </p>
-                    </div>
-                  </article>
-                ))}
+
+                      <div className="mt-5 flex justify-end border-t border-stone-200 pt-4">
+                        <Link
+                          to="/admin/orderDetails"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition hover:border-emerald-800 hover:text-emerald-800"
+                        >
+                          View Details
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             }
           </div>
@@ -243,7 +318,8 @@ function AdminHome() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {adminLinks.map((link) => (
-              <Link to={link.href}
+              <Link
+                to={link.href}
                 key={link.title}
                 className="group border border-stone-200 bg-white p-5 transition-colors duration-300 hover:border-emerald-900/30 hover:bg-emerald-50/40 sm:p-6"
               >
