@@ -24,8 +24,7 @@ function Home() {
             A thoughtful collection for everyday living. Find pieces you’ll
             love, made to stay with you.
           </p>
-          <a
-            href="#featured"
+          <Link to={"/shop/all"}
             className="mt-8 inline-flex items-center gap-5 rounded-full bg-[#064E3B] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#022C22]"
           >
             Explore the collection{" "}
@@ -33,7 +32,7 @@ function Home() {
               aria-hidden="true"
               size={18}
             />
-          </a>
+          </Link>
           <p className="mt-12 flex items-center text-sm text-[#78716C]">
             <Sparkle
               aria-hidden="true"
@@ -166,12 +165,6 @@ function Home() {
                     {product?.badge}
                   </span>
                 )}
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-stone-900 transition group-hover:bg-[#064E3B] group-hover:text-white sm:bottom-4 sm:right-4"
-                >
-                  <Plus size={20} />
-                </span>
               </Link>
               <div className="flex justify-between gap-2 pt-3">
                 <div>

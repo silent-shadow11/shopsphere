@@ -20,6 +20,7 @@ import AdminAllProduct from "../components/Home/admin/AllProduct.jsx";
 import OTPVerify from "../components/auth/OTPVerify/OTPVerify.jsx";
 import AdminProductDetails from "../components/Home/admin/ProductDetails.jsx";
 import AdminOrderDetails from "../components/Home/admin/orderDetails.jsx";
+import OrderDetails from "../components/features/orderDetails.jsx";
 
 const router = createBrowserRouter([
   {
@@ -105,6 +106,10 @@ const router = createBrowserRouter([
       {
         path:"/admin/orderDetails/:id",
         element:<AdminOrderDetails/>
+      },
+      {
+        path:"/orderDetails/:id",
+        element:<OrderDetails/>
       }
     ],
   },

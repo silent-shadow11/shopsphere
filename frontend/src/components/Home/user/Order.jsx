@@ -18,11 +18,11 @@ function Order() {
       });
       console.log(response.data.data);
       dispatch(setOrder(orders.filter((order) => order._id !== orderId)));
-      toast.warning("Order cancel ");
+      toast.warning("Order cancelled ");
       setOrderToCancel(null);
     } catch (error) {
       console.log(error);
-      toast.error("Order cancel failed..");
+      toast.error("Order cancelled failed..");
     }
   };
 
@@ -97,71 +97,85 @@ function Order() {
           </section>
         : <div className="space-y-4">
             {orders.map((order, index) => (
-              <article
-                key={order._id}
-                className="border border-stone-200 bg-white p-5 sm:p-7"
-              >
-                <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-5 sm:flex-row sm:items-center">
-                  <div className="grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:gap-10">
-                    <div>
-                      <p className="text-xs text-stone-500">Order</p>
-                      <p className="mt-1 text-sm font-medium text-stone-900">
-                        {index + 1}
-                      </p>
+              <Link to={`/orderDetails/${order._id}`}>
+                <article
+                  key={order._id}
+                  className="border border-stone-200 bg-white p-5 sm:p-7"
+                >
+                  <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-5 sm:flex-row sm:items-center">
+                    <div className="grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:gap-10">
+                      <div>
+                        <p className="text-xs text-stone-500">Order</p>
+                        <p className="mt-1 text-sm font-medium text-stone-900">
+                          {index + 1}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-stone-500">Placed</p>
+                        <p className="mt-1 text-sm font-medium text-stone-900">
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "en-IN",
+                          )}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-stone-500">Quantity</p>
+                        <p className="mt-1 text-sm font-medium text-stone-900">
+                          {order?.items?.reduce(
+                            (prev, curr) => prev + curr.quantity,
+                            0,
+                          )}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-stone-500">Total</p>
+                        <p className="mt-1 text-sm font-medium text-stone-900">
+                          {order.totalAmount}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs text-stone-500">Placed</p>
-                      <p className="mt-1 text-sm font-medium text-stone-900">
-                        {new Date(order.createdAt).toLocaleDateString("en-IN")}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-stone-500">Total</p>
-                      <p className="mt-1 text-sm font-medium text-stone-900">
-                        {order.totalAmount}
-                      </p>
-                    </div>
+                    <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
+                      {order.orderStatus}
+                    </span>
                   </div>
-                  <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
-                    {order.orderStatus}
-                  </span>
-                </div>
-                <div className="flex flex-col justify-between gap-3 pt-5 sm:flex-row sm:items-center">
-                  <div className="flex items-center gap-3">
-                    <Link to={`/productDetails/${order.items?.[0].product}`}>
-                      <img
-                        src={order.items?.[0]?.image}
-                        alt={order.items?.[0]?.name || "Ordered product"}
-                        className="h-14 w-14 border border-stone-200 bg-stone-100 object-cover"
-                      />
-                    </Link>
-                    <p className="text-sm text-stone-600">
-                      {order.itemSummary}
-                    </p>
+                  <div className="flex flex-col justify-between gap-3 pt-5 sm:flex-row sm:items-center">
+                    <div className="flex items-center gap-3">
+                      <Link to={`/productDetails/${order.items?.[0].product}`}>
+                        <img
+                          src={order.items?.[0]?.image}
+                          alt={order.items?.[0]?.name || "Ordered product"}
+                          className="h-14 w-14 border border-stone-200 bg-stone-100 object-cover"
+                        />
+                      </Link>
+                      <p className="text-sm text-stone-600">
+                        {order.itemSummary}
+                      </p>
+                    </div>
+                    {order.href && (
+                      <a
+                        href={order.href}
+                        className="inline-flex items-center gap-1 text-sm font-medium text-emerald-800 transition hover:text-emerald-950"
+                      >
+                        View order{" "}
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          size={15}
+                        />
+                      </a>
+                    )}
+                    {order.orderStatus != "Cancelled" &&
+                      order.orderStatus != "Delivered" && (
+                        <button
+                          type="button"
+                          className="inline-flex w-fit items-center justify-center rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white"
+                          onClick={() => setOrderToCancel(order._id)}
+                        >
+                          Cancel order
+                        </button>
+                      )}
                   </div>
-                  {order.href && (
-                    <a
-                      href={order.href}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-emerald-800 transition hover:text-emerald-950"
-                    >
-                      View order{" "}
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        size={15}
-                      />
-                    </a>
-                  )}
-                  {order.orderStatus != "Cancelled" && (
-                    <button
-                      type="button"
-                      className="inline-flex w-fit items-center justify-center rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white"
-                      onClick={() => setOrderToCancel(order._id)}
-                    >
-                      Cancel order
-                    </button>
-                  )}
-                </div>
-              </article>
+                </article>
+              </Link>
             ))}
           </div>
         }

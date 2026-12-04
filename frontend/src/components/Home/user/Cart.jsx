@@ -3,10 +3,11 @@ import { Minus, MinusIcon, Plus, PlusIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../../lib/axios";
-import { setCart } from "../../../redux/slice/AuthSilce";
+import { setCart, setLoading } from "../../../redux/slice/AuthSilce";
 import { toast } from "react-toastify";
 
 function Cart() {
+  const [loading, setloading] = useState(false);
   const items = useSelector((state) => state.auth.cart);
   console.log(items?.items);
   const allCart = items?.items || [];
@@ -17,25 +18,39 @@ function Cart() {
   }, 0);
 
   async function updateQuantity(id, quantity) {
+    setloading(true);
     try {
       const response = await api.post(`cart/addTocart`, {
-        productId:id,
+        productId: id,
         quantity: quantity,
       });
+      console.log(response?.data?.data);
+
       dispatch(setCart(response?.data?.data || []));
     } catch (error) {
-      
-      toast.error(error?.response?.data?.message || error?.message||"Something went wrong");
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong",
+      );
+    } finally {
+      setloading(false);
     }
   }
 
   async function removeItem(id) {
     try {
+      setloading(true)
       const response = await api.delete(`cart/removeCart/${id}`);
       dispatch(setCart(response?.data?.data || []));
     } catch (error) {
-        
-      toast.error(error?.response?.data?.message || error?.message||"Something went wrong"); 
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong",
+      );
+    }finally{
+      setLoading(false)
     }
   }
 
@@ -54,7 +69,8 @@ function Cart() {
             <span className="font-serif italic text-emerald-800">bag.</span>
           </h1>
           <p className="mt-3 text-sm text-stone-500">
-            {allCart.length} {allCart.length === 1 ? "item" : "items"} in your bag
+            {allCart.length} {allCart.length === 1 ? "item" : "items"} in your
+            bag
           </p>
         </div>
 
@@ -80,12 +96,15 @@ function Cart() {
                   key={item._id}
                   className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6 sm:py-7"
                 >
-                  <Link to={`/productDetails/${item.product._id}`} className="block h-28 w-24 overflow-hidden bg-stone-100 sm:h-36 sm:w-28">
-                  <img
-                    src={item?.product?.images?.[0]?.url}
-                    alt={item.name}
-                    className="size-full object-cover"
-                  />
+                  <Link
+                    to={`/productDetails/${item.product._id}`}
+                    className="block h-28 w-24 overflow-hidden bg-stone-100 sm:h-36 sm:w-28"
+                  >
+                    <img
+                      src={item?.product?.images?.[0]?.url}
+                      alt={item.name}
+                      className="size-full object-cover"
+                    />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div>
@@ -94,6 +113,7 @@ function Cart() {
                         {item.name}
                       </h2>
                       <button
+                      disabled={loading}
                         type="button"
                         onClick={() => removeItem(item.product._id)}
                         className="mt-3 text-xs text-stone-500 underline decoration-stone-300 underline-offset-4 transition hover:text-red-700"
@@ -104,6 +124,7 @@ function Cart() {
                     <div className="flex items-center justify-between gap-5 sm:flex-col sm:items-end">
                       <div className="inline-flex items-center border border-stone-300">
                         <button
+                          disabled={loading}
                           type="button"
                           aria-label={`Decrease ${item.name} quantity`}
                           onClick={() => updateQuantity(item.product._id, -1)}
@@ -118,6 +139,7 @@ function Cart() {
                           {item.quantity}
                         </span>
                         <button
+                          disabled={loading}
                           type="button"
                           aria-label={`Increase ${item.name} quantity`}
                           onClick={() => updateQuantity(item.product._id, 1)}

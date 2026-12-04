@@ -206,7 +206,7 @@ function ProductDetails() {
             </div>
 
             <div className="mt-6 flex gap-3">
-              <div className="flex h-14 items-center border border-[#D6D3D1] bg-white">
+              {!isInCart&&<div className="flex h-14 items-center border border-[#D6D3D1] bg-white">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
@@ -226,7 +226,7 @@ function ProductDetails() {
                 >
                   +
                 </button>
-              </div>
+              </div>}
               {isInCart?(<button type="button" className="h-14 flex-1 bg-[#c20b0b] px-5 text-sm font-semibold tracking-wide text-white transition hover:bg-[#e20e0e]" onClick={()=>removeItem()}>Remove to cart</button>):(<button
                 type="button"
                 className="h-14 flex-1 bg-[#064E3B] px-5 text-sm font-semibold tracking-wide text-white transition hover:bg-[#053c2e]"

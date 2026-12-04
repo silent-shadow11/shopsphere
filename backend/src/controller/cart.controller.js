@@ -8,23 +8,22 @@ const addTocart = asyncHandler(async (req, res) => {
   const { productId } = req?.body;
   let { quantity } = req?.body;
 
-
-
-  
+  //vaildity..
 
   if (!productId) {
     throw new Apierror(400, "Product Id is required..");
   }
-  console.log(quantity);
 
   quantity = Number(quantity ?? 1);
 
   if (!Number.isInteger(quantity) || quantity === 0) {
     throw new Apierror(400, "Invalid quantity");
   }
+
+  // check product//
   const product = await Product.findById(productId);
 
-  // console.log(product.images?.[0]?.url);
+  //product vaildity//
 
   if (!product) {
     throw new Apierror(404, "Product not found..");
@@ -54,12 +53,15 @@ const addTocart = asyncHandler(async (req, res) => {
     },
     { upsert: true, new: true },
   );
+
   let updatecart;
   if (cart.upsertedCount) {
+    // no cart existed so push element in cart//
+
     if (quantity <= 0) {
+      //validity//
       throw new Apierror(400, "Quantity must be positive..");
     }
-    // no cart existed so push element in cart
     updatecart = await Cart.findOneAndUpdate(
       { user: req.user._id },
       {
@@ -77,13 +79,8 @@ const addTocart = asyncHandler(async (req, res) => {
       },
 
       { upsert: true, new: true },
-    );
-  }
-
-  // if cart exist and product doesnot exist ????
-
-  // await cart.populate("items.product");
-  else {
+    ).populate("items.product");
+  } else {
     // cart exist increase/decrease quatity + check quatity less than stock
 
     //increase
@@ -107,13 +104,16 @@ const addTocart = asyncHandler(async (req, res) => {
           },
         },
         { new: true, runValidators: true },
-      );
+      ).populate("items.product");
     }
 
     //decrease
     if (quantity < 0) {
+      //decrease Number//
       const decreaseBy = Math.abs(quantity);
 
+      //decrease value
+      //condition 1: prev value greate than decrease value
       updatecart = await Cart.findOneAndUpdate(
         {
           user: req.user._id,
@@ -131,8 +131,9 @@ const addTocart = asyncHandler(async (req, res) => {
           },
         },
         { new: true },
-      );
+      ).populate("items.product");
 
+      //condition 2: prev value eqaul to decreasevalue than remove
       if (!updatecart) {
         updatecart = await Cart.findOneAndUpdate(
           {
@@ -153,14 +154,18 @@ const addTocart = asyncHandler(async (req, res) => {
             },
           },
           { new: true },
-        );
+        ).populate("items.product");
       }
     }
 
-    console.log(updatecart?.items[0].quantity);
+    // console.log(updatecart?.items[0].quantity);
 
     if (!updatecart) {
       //product not existed or quatity exceeds..
+      if (quantity <= 0) {
+        throw new Apierror(400, "quantity must be positive..");
+      }
+      // if product does not existed..
       updatecart = await Cart.findOneAndUpdate(
         { user: req?.user?._id, "items.product": { $ne: productId } },
         {
@@ -177,14 +182,15 @@ const addTocart = asyncHandler(async (req, res) => {
           },
         },
         { new: true },
-      );
+      ).populate("items.product");
+      //product excessed
       if (!updatecart) {
         throw new Apierror(400, "Insufficient stock");
       }
     }
   }
 
-  await updatecart.find().populate("items.product");
+  // await updatecart.find().populate("items.product");
 
   return res
     .status(200)
