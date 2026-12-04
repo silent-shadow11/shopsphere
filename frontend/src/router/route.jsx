@@ -1,4 +1,4 @@
-import { createBrowserRouter, Router } from "react-router-dom";
+import { createBrowserRouter, Route, Router } from "react-router-dom";
 import Layout from "../Layout";
 import Home from "../components/Home/user/Home";
 import Login from "../components/auth/Login/Login";
@@ -21,6 +21,8 @@ import OTPVerify from "../components/auth/OTPVerify/OTPVerify.jsx";
 import AdminProductDetails from "../components/Home/admin/ProductDetails.jsx";
 import AdminOrderDetails from "../components/Home/admin/orderDetails.jsx";
 import OrderDetails from "../components/features/orderDetails.jsx";
+import NotFound from "../components/features/notFound.jsx";
+import { ProtectRoute, ProtectRouteAdmin } from "./ProtectedRoute.jsx";
 
 const router = createBrowserRouter([
   {
@@ -47,41 +49,73 @@ const router = createBrowserRouter([
         path: "/verify",
         element: <OTPVerify />,
       },
+      //ProtectRoute
       {
-        path: "/profile",
-        element: <Profile />,
+        element: <ProtectRoute />,
+        children: [
+          {
+            path: "/profile",
+            element: <Profile />,
+          },
+          {
+            path: "/myorder",
+            element: <Order />,
+          },
+          {
+            path: "/savedAdress",
+            element: <Adress />,
+          },
+          {
+            path: "/bag",
+            element: <Cart />,
+          },
+          {
+            path: "/checkoutOrder",
+            element: <CheckoutOrder />,
+          },
+          {
+            path: "/editProfile",
+            element: <ProfileEdit />,
+          },
+          {
+            path: "/orderDetails/:id",
+            element: <OrderDetails />,
+          },
+        ],
+      },
+      //ProtectrouterAdmin
+      {
+        element: <ProtectRouteAdmin />,
+        children: [
+          {
+            path: "/admin",
+            element: <AdminHome />,
+          },
+          {
+            path: "/admin/orders",
+            element: <ViewAllOrder />,
+          },
+          {
+            path: "/addToProduct",
+            element: <AddProduct />,
+          },
+          {
+            path: "/admin/AllProduct",
+            element: <AdminAllProduct />,
+          },
+          {
+            path: "/admin/ProductDetails",
+            element: <AdminProductDetails />,
+          },
+          {
+            path: "/admin/orderDetails/:id",
+            element: <AdminOrderDetails />,
+          },
+        ],
       },
       {
         path: "/shop/:id",
         element: <Shop />,
-      },
-      {
-        path: "/myorder",
-        element: <Order />,
-      },
-      {
-        path: "/savedAdress",
-        element: <Adress />,
-      },
-      {
-        path: "/bag",
-        element: <Cart />,
-      },
-      {
-        path: "/checkoutOrder",
-        element: <CheckoutOrder />,
-      },
-      {
-        path: "/admin",
-        element: <AdminHome />,
-      },
-      {
-        path: "/admin/orders",
-        element: <ViewAllOrder />,
-      },
-      {
-        path: "/addToProduct",
-        element: <AddProduct />,
       },
       {
         path: "/productDetails/:id",
@@ -92,25 +126,9 @@ const router = createBrowserRouter([
         element: <Categories />,
       },
       {
-        path: "/editProfile",
-        element: <ProfileEdit />,
+        path: "*",
+        element: <NotFound />,
       },
-      {
-        path: "/admin/AllProduct",
-        element: <AdminAllProduct />,
-      },
-      {
-        path:"/admin/ProductDetails",
-        element:<AdminProductDetails/>
-      },
-      {
-        path:"/admin/orderDetails/:id",
-        element:<AdminOrderDetails/>
-      },
-      {
-        path:"/orderDetails/:id",
-        element:<OrderDetails/>
-      }
     ],
   },
 ]);

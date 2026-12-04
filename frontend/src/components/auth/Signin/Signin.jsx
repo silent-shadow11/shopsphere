@@ -4,6 +4,8 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Spinner from "../../loaders/spinner";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setAdmin } from "../../../redux/slice/AuthSilce";
 
 function Signin() {
   const fieldClassName =
@@ -18,6 +20,7 @@ function Signin() {
   const [loading, setLoading] = useState(false);
 
   const navigate=useNavigate()
+  const dispatch=useDispatch()
 
   useEffect(() => {
     if (!avatarFile) {
@@ -48,10 +51,13 @@ function Signin() {
       sessionStorage.setItem("verifyEmail", email);
       const response = await api.post("/users/sendOtptoUser", formData);
       console.log(response);
-
+      if(role.toLowerCase()==="admin"){
+        dispatch(setAdmin(true))
+      }
       toast.success("Otp send Sucessfully...");
       navigate("/verify")
     } catch (error) {
+      dispatch(setAdmin(false))
       console.log(error);
 
       toast.error(

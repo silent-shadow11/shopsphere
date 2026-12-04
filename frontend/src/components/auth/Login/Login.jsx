@@ -2,7 +2,7 @@ import { useState } from "react";
 import api from "../../../lib/axios";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
-import { setLogin, setProfile } from "../../../redux/slice/AuthSilce";
+import { setAdmin, setLogin, setProfile } from "../../../redux/slice/AuthSilce";
 import Spinner from "../../loaders/spinner";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -18,6 +18,7 @@ function Login() {
       setLoading(true)
       const response = await api.post("/users/login", { email, password });
       dispatch(setProfile(response?.data?.data));
+      if(response?.data?.data?.role=="admin") dispatch(setAdmin(true)) 
       dispatch(setLogin(true));
       toast.success("Login sucessfully..");
       navigate('/')

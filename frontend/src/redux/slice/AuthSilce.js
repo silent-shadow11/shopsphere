@@ -6,7 +6,8 @@ const initialState = {
   login: false,
   order: [],
   loading: false,
-  singleOrder:[]
+  singleOrder:[],
+  isAdmin:false
 };
 
 const authSilce = createSlice({
@@ -33,11 +34,14 @@ const authSilce = createSlice({
     },
     setSingleOrder:(state,action)=>{
       state.singleOrder=action.payload
+    },
+    setAdmin:(state,action)=>{
+      state.isAdmin=action.payload
     }
   },
 });
 
-export const { setProfile, setLogin, setCart, setOrder, setLoading,addOrder,setSingleOrder } =
+export const { setProfile, setLogin, setCart, setOrder, setLoading,addOrder,setSingleOrder,setAdmin } =
   authSilce.actions;
 
 export default authSilce.reducer;
