@@ -8,6 +8,10 @@ const addTocart = asyncHandler(async (req, res) => {
   const { productId } = req?.body;
   let { quantity } = req?.body;
 
+
+
+  
+
   if (!productId) {
     throw new Apierror(400, "Product Id is required..");
   }
