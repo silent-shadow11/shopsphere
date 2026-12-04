@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../../lib/axios";
 import { setOrder } from "../../../redux/slice/AuthSilce";
 import { toast } from "react-toastify";
-import { Link } from "react-router-dom";
+import { data, Link } from "react-router-dom";
 
 function Order() {
   const orders = useSelector((state) => state.auth.order);
@@ -13,8 +13,10 @@ function Order() {
   const dispatch = useDispatch();
   const CancelOrder = async (orderId) => {
     try {
-      const response = await api.delete(`order/deleteorder/${orderId}`);
-      console.log(response);
+      const response = await api.delete(`order/cancelorder/${orderId}`, {
+        data: { status: "Cancelled" },
+      });
+      console.log(response.data.data);
       dispatch(setOrder(orders.filter((order) => order._id !== orderId)));
       toast.warning("Order cancel ");
       setOrderToCancel(null);
@@ -23,6 +25,21 @@ function Order() {
       toast.error("Order cancel failed..");
     }
   };
+
+  useEffect(() => {
+    const fetchOrder = async () => {
+      try {
+        const response = await api.get("/users/getmyorder");
+        console.log(response?.data?.data);
+
+        dispatch(setOrder(response?.data?.data || []));
+        console.log(response);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchOrder();
+  }, [orderToCancel]);
 
   return (
     <main
@@ -134,13 +151,15 @@ function Order() {
                       />
                     </a>
                   )}
-                  <button
-                    type="button"
-                    className="inline-flex w-fit items-center justify-center rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white"
-                    onClick={() => setOrderToCancel(order._id)}
-                  >
-                    Cancel order
-                  </button>
+                  {order.orderStatus != "Cancelled" && (
+                    <button
+                      type="button"
+                      className="inline-flex w-fit items-center justify-center rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:border-red-600 hover:bg-red-600 hover:text-white"
+                      onClick={() => setOrderToCancel(order._id)}
+                    >
+                      Cancel order
+                    </button>
+                  )}
                 </div>
               </article>
             ))}

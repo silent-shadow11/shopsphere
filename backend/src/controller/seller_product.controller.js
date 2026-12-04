@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Category } from "../models/category.model.js";
 import { Order } from "../models/order.model.js";
 import { Product } from "../models/product.model.js";
@@ -421,12 +422,10 @@ const getAllProductAdmin = asyncHandler(async (req, res) => {
   const product = await Product.find({
     admin: user._id,
   })
-    .sort({ createdAt: -1 ,_id:-1})
+    .sort({ createdAt: -1, _id: -1 })
     .populate("category");
 
-    console.log(product);
-    
-
+  console.log(product);
 
   if (!product) {
     throw new Apierror(404, "Product not found..");
@@ -460,7 +459,7 @@ const getOrderAdmin = asyncHandler(async (req, res) => {
 
   const orders = await Order.find({
     "items.product": { $in: productIds },
-  }).sort({createdAt:-1});
+  }).sort({ createdAt: -1 });
 
   return res
     .status(200)
@@ -503,6 +502,91 @@ const getTotalSales = asyncHandler(async (req, res) => {
     );
 });
 
+const getOrderAdminbyId = asyncHandler(async (req, res) => {
+  const user = req.user;
+  const { id: orderId } = req.params;
+
+  if (orderId.trim() === "") {
+    throw new Apierror(404, "orderId is required...");
+  }
+
+  if (user.role !== "admin") {
+    throw new Apierror(400, "user must be Admin..");
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(orderId)) {
+    throw new Apierror(400, "Invalid Order ID");
+  }
+
+  const order = await Order.findOne({
+    _id: orderId,
+    user: user._id,
+  });
+
+  if (!order) {
+    throw new Apierror(404, "No order found..");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, order, "(Admin)order fetch successfully.."));
+});
+
+const AdminUpdateOrder = asyncHandler(async (req, res) => {
+  const { orderId, status } = req.body;
+  const user = req?.user;
+
+  if (!orderId?.trim() || !status?.trim()) {
+    throw new Apierror(400, "orderId and status are required...");
+  }
+
+  if (!user || user.role !== "admin") {
+    throw new Apierror(403, "user must be Admin..");
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(orderId)) {
+    throw new Apierror(400, "Invalid Order ID");
+  }
+
+  const allowedStatus = [
+    "Ordered",
+    "Packed",
+    "Shipped",
+    "Delivered",
+    "Cancelled",
+  ];
+
+  if (!allowedStatus.includes(status)) {
+    throw new Apierror(400, "Invalid order status");
+  }
+
+  const products = await Product.find({ admin: user._id }).select("_id");
+  const productIds = products.map((p) => p._id);
+
+  const order = await Order.findOneAndUpdate(
+    {
+      _id: orderId,
+      "items.product": { $in: productIds },
+    },
+    {
+      $set: { orderStatus: status },
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  if (!order) {
+    throw new Apierror(404, "Order not found");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, order, "(Admin) Order updated successfully.."));
+});
+
+
 export {
   productAdd,
   productRemove,
@@ -514,4 +598,6 @@ export {
   getAllProductAdmin,
   getOrderAdmin,
   getTotalSales,
+  getOrderAdminbyId,
+  AdminUpdateOrder,
 };

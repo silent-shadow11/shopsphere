@@ -11,13 +11,13 @@ const addTocart = asyncHandler(async (req, res) => {
   if (!productId) {
     throw new Apierror(400, "Product Id is required..");
   }
+  console.log(quantity);
 
   quantity = Number(quantity ?? 1);
 
-  if (!Number.isInteger(quantity) || quantity <= 0) {
+  if (!Number.isInteger(quantity) || quantity === 0) {
     throw new Apierror(400, "Invalid quantity");
   }
-
   const product = await Product.findById(productId);
 
   // console.log(product.images?.[0]?.url);
@@ -52,6 +52,9 @@ const addTocart = asyncHandler(async (req, res) => {
   );
   let updatecart;
   if (cart.upsertedCount) {
+    if (quantity <= 0) {
+      throw new Apierror(400, "Quantity must be positive..");
+    }
     // no cart existed so push element in cart
     updatecart = await Cart.findOneAndUpdate(
       { user: req.user._id },
@@ -77,25 +80,80 @@ const addTocart = asyncHandler(async (req, res) => {
 
   // await cart.populate("items.product");
   else {
-    // cart exist increase quatity + check quatity less than stock
-    updatecart = await Cart.findOneAndUpdate(
-      {
-        user: req.user._id,
-        items: {
-          $elemMatch: {
-            product: productId,
-            quantity: { $lte: product.stock - quantity },
+    // cart exist increase/decrease quatity + check quatity less than stock
+
+    //increase
+    if (quantity > 0) {
+      updatecart = await Cart.findOneAndUpdate(
+        {
+          user: req.user._id,
+          items: {
+            $elemMatch: {
+              product: productId,
+              quantity: {
+                $lte: product.stock - quantity,
+              },
+            },
           },
         },
-      },
-      {
-        $inc: {
-          "items.$.quantity": quantity,
-          totalprice: price * quantity,
+        {
+          $inc: {
+            "items.$.quantity": quantity,
+            totalprice: price * quantity,
+          },
         },
-      },
-      { new: true },
-    );
+        { new: true, runValidators: true },
+      );
+    }
+
+    //decrease
+    if (quantity < 0) {
+      const decreaseBy = Math.abs(quantity);
+
+      updatecart = await Cart.findOneAndUpdate(
+        {
+          user: req.user._id,
+          items: {
+            $elemMatch: {
+              product: productId,
+              quantity: { $gt: decreaseBy },
+            },
+          },
+        },
+        {
+          $inc: {
+            "items.$.quantity": -decreaseBy,
+            totalprice: -(price * decreaseBy),
+          },
+        },
+        { new: true },
+      );
+
+      if (!updatecart) {
+        updatecart = await Cart.findOneAndUpdate(
+          {
+            user: req.user._id,
+            items: {
+              $elemMatch: {
+                product: productId,
+                quantity: decreaseBy,
+              },
+            },
+          },
+          {
+            $pull: {
+              items: { product: productId },
+            },
+            $inc: {
+              totalprice: -(price * decreaseBy),
+            },
+          },
+          { new: true },
+        );
+      }
+    }
+
+    console.log(updatecart?.items[0].quantity);
 
     if (!updatecart) {
       //product not existed or quatity exceeds..
@@ -122,7 +180,7 @@ const addTocart = asyncHandler(async (req, res) => {
     }
   }
 
-  await updatecart.populate("items.product");
+  await updatecart.find().populate("items.product");
 
   return res
     .status(200)

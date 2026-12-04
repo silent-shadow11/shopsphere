@@ -103,7 +103,7 @@ const router = createBrowserRouter([
         element:<AdminProductDetails/>
       },
       {
-        path:"/admin/orderDetails",
+        path:"/admin/orderDetails/:id",
         element:<AdminOrderDetails/>
       }
     ],

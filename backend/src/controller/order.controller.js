@@ -80,6 +80,53 @@ const deleteOrder = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, order, "Order deleted successfully."));
 });
 
+const updateOrderStatus = asyncHandler(async (req, res) => {
+  console.log(1);
+  
+  const { orderId} = req.params;
+  const {status}=req?.body;
+  const user = req?.user;
+  console.log(orderId)
+
+  if (!orderId || !status) {
+    throw new Apierror(400, "OrderId and status required..");
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(orderId)) {
+    throw new Apierror(400, "Invalid Order ID");
+  }
+
+  const allowedStatus = [
+    "Ordered",
+    "Packed",
+    "Shipped",
+    "Delivered",
+    "Cancelled",
+  ];
+
+  if (!allowedStatus.includes(status)) {
+    throw new Apierror(400, "Invalid order status");
+  }
+
+  const order = await Order.findOneAndUpdate(
+    {
+      _id: orderId,
+      user: req.user._id,
+    },
+    {
+      $set: { orderStatus: status },
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, order, "Order updated successfully.."));
+});
+
 const updateOrder = asyncHandler(async (req, res) => {
   const { orderId } = req.params;
   const user = req?.user;
@@ -153,4 +200,12 @@ const getOrderById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, order, "order fetch successfully.."));
 });
 
-export { createOrder, deleteOrder, updateOrder, getMyOrders, getOrderById };
+export {
+  createOrder,
+  deleteOrder,
+  updateOrder,
+  getMyOrders,
+  getOrderById,
+  updateOrderStatus,
+  
+};

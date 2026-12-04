@@ -20,7 +20,7 @@ function Cart() {
     try {
       const response = await api.post(`cart/addTocart`, {
         productId:id,
-        changequantity: quantity,
+        quantity: quantity,
       });
       dispatch(setCart(response?.data?.data || []));
     } catch (error) {

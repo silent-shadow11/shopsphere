@@ -59,8 +59,9 @@ function ViewAllOrder() {
           >
             {orders.map((order, index) => {
               const items = order.items || [];
-              const formattedDate = order.createdAt
-                ? new Date(order.createdAt).toLocaleDateString("en-GB", {
+              const formattedDate =
+                order.createdAt ?
+                  new Date(order.createdAt).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
                     year: "numeric",
@@ -166,12 +167,11 @@ function ViewAllOrder() {
                   </div>
 
                   <div className="mt-5 flex justify-end border-t border-stone-200 pt-4">
-                    <button
-                      type="button"
+                    <Link to={`/admin/orderDetails/${order._id}`}
                       className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition hover:border-emerald-800 hover:text-emerald-800"
                     >
-                      Edit
-                    </button>
+                      View Details
+                    </Link>
                   </div>
                 </article>
               );

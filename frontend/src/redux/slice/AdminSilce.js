@@ -4,6 +4,7 @@ const initialState = {
   adminproduct: [],
   loading: false,
   adminorder: [],
+  singleorder:[]
 };
 
 const AdminSilce = createSlice({
@@ -19,10 +20,13 @@ const AdminSilce = createSlice({
     setAdminOrder: (state, action) => {
       state.adminorder = action.payload;
     },
+    setAdminSingleOrder:(state,action)=>{
+      state.singleorder=action.payload
+    }
   },
 });
 
-export const { setAdminProduct, setLoading, setAdminOrder } =
+export const { setAdminProduct, setLoading, setAdminOrder,setAdminSingleOrder } =
   AdminSilce.actions;
 
 export default AdminSilce.reducer;

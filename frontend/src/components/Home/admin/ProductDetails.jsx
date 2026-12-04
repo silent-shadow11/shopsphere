@@ -1,13 +1,14 @@
+import { Link } from "react-router-dom";
+
 function AdminProductDetails() {
   return (
     <main className="min-h-screen bg-[#f7f6f2] px-5 py-10 sm:px-8 sm:py-14">
       <div className="mx-auto max-w-7xl">
-        <a
-          href="/admin/AllProduct"
+        <Link to={"/"}
           className="inline-flex items-center gap-2 text-sm font-medium text-stone-600 transition hover:text-emerald-800"
         >
           <span aria-hidden="true">←</span> Back to all products
-        </a>
+        </Link>
 
         <header className="mt-6 flex flex-col justify-between gap-5 border-b border-stone-300 pb-7 sm:flex-row sm:items-end">
           <div>

@@ -18,7 +18,7 @@ const adminLinks = [
   {
     title: "Review orders",
     description: "Track recent purchases and update fulfillment status.",
-    href: "#admin-orders",
+    href: "/admin/orders",
     action: "View orders",
   },
   {
@@ -286,7 +286,7 @@ function AdminHome() {
 
                       <div className="mt-5 flex justify-end border-t border-stone-200 pt-4">
                         <Link
-                          to="/admin/orderDetails"
+                          to={`/admin/orderDetails/${order._id}`}
                           className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition hover:border-emerald-800 hover:text-emerald-800"
                         >
                           View Details
