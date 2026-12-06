@@ -50,7 +50,7 @@ function Cart() {
           "Something went wrong",
       );
     }finally{
-      setLoading(false)
+      setloading(false)
     }
   }
 
@@ -113,7 +113,7 @@ function Cart() {
                         {item.name}
                       </h2>
                       <button
-                      disabled={loading}
+                        disabled={loading}
                         type="button"
                         onClick={() => removeItem(item.product._id)}
                         className="mt-3 text-xs text-stone-500 underline decoration-stone-300 underline-offset-4 transition hover:text-red-700"

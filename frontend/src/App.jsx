@@ -17,6 +17,7 @@ import { useEffect } from "react";
 import api from "./lib/axios.js";
 import { useDispatch } from "react-redux";
 import {
+  setAdmin,
   setCart,
   setLoading,
   setLogin,
@@ -31,8 +32,6 @@ function App() {
   useEffect(() => {
     const fetchCurrentUser = async () => {
       try {
-        dispatch(setLoading(true));
-
         let response;
 
         try {
@@ -50,13 +49,15 @@ function App() {
         }
 
         dispatch(setProfile(response?.data?.data));
+        dispatch(
+          setAdmin(response?.data?.data?.role?.toLowerCase() === "admin"),
+        );
         dispatch(setLogin(true));
       } catch (error) {
+        dispatch(setAdmin(false));
         dispatch(setProfile(null));
         dispatch(setLogin(false));
         console.error(error);
-      } finally {
-        dispatch(setLoading(false));
       }
     };
 
@@ -81,10 +82,10 @@ function App() {
     const fetchCart = async () => {
       try {
         const response = await api.get("/cart/getcart");
-        console.log(response?.data?.data);
+        // console.log(response?.data?.data);
 
         dispatch(setCart(response?.data?.data || []));
-        console.log(response);
+        // console.log(response);
       } catch (error) {
         console.error(error);
       }
@@ -92,10 +93,10 @@ function App() {
     const fetchOrder = async () => {
       try {
         const response = await api.get("/users/getmyorder");
-        console.log(response?.data?.data);
+        // console.log(response?.data?.data);
 
         dispatch(setOrder(response?.data?.data || []));
-        console.log(response);
+        // console.log(response);
       } catch (error) {
         console.error(error);
       }
@@ -106,7 +107,6 @@ function App() {
     fetchCurrentUser();
     fetchOrder();
   }, []);
-
   return <>{/* <Profile/> */}</>;
 }
 

@@ -457,9 +457,29 @@ const getOrderAdmin = asyncHandler(async (req, res) => {
 
   const productIds = product.map((product) => product._id);
 
-  const orders = await Order.find({
-    "items.product": { $in: productIds },
-  }).sort({ createdAt: -1 });
+  const orders = await Order.aggregate([
+    {
+      $match: {
+        "items.product": { $in: productIds },
+      },
+    },
+    {
+      $addFields: {
+        items: {
+          $filter: {
+            input: "$items",
+            as: "item",
+            cond: {
+              $in: ["$$item.product", productIds],
+            },
+          },
+        },
+      },
+    },
+    {
+      $sort: { createdAt: -1 },
+    },
+  ]);
 
   return res
     .status(200)
@@ -520,8 +540,9 @@ const getOrderAdminbyId = asyncHandler(async (req, res) => {
 
   const order = await Order.findOne({
     _id: orderId,
-    user: user._id,
   });
+
+  order?.items?.some((item) => item.admin?.toString() === user._id.toString());
 
   if (!order) {
     throw new Apierror(404, "No order found..");
@@ -585,7 +606,6 @@ const AdminUpdateOrder = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, order, "(Admin) Order updated successfully.."));
 });
-
 
 export {
   productAdd,

@@ -2,41 +2,45 @@ import { Plus, SlidersHorizontal } from "@phosphor-icons/react";
 import api from "../../lib/axios";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { setCart } from "../../redux/slice/AuthSilce";
 import { setProduct } from "../../redux/slice/ProductSilce";
 
 function Shop() {
   const [isAdding, setIsAdding] = useState(false);
+  const [searchParams] = useSearchParams();
+  const searchName = searchParams.get("searchName");
 
   const dispatch = useDispatch();
   const { id } = useParams();
   useEffect(() => {
-    let fetchCategoryProduct;
-    if (id !== "all") {
-      fetchCategoryProduct = async (id) => {
-        try {
-          const response = await api.get(`users/getallCategoryProduct/${id}`);
-          dispatch(setProduct(response?.data?.data || []));
-        } catch (error) {
-          console.error(error);
-        }
-      };
-    } else {
-      fetchCategoryProduct = async () => {
-        try {
-          const response = await api.get("/users/getallproduct");
-          dispatch(setProduct(response?.data?.data || []));
-        } catch (error) {
-          console.error(error);
-        }
-      };
-    }
+    const fetchProducts = async () => {
+      try {
+        let response;
 
-    fetchCategoryProduct(id);
-  }, [id, dispatch]);
+        if (searchName) {
+          try {
+            response = await api.get("/users/product/search", {
+              params: { searchName },
+            });
+          } catch (error) {
+            toast.error("Product fetched failed...");
+          }
+        } else if (id !== "all") {
+          response = await api.get(`/users/getallCategoryProduct/${id}`);
+        } else {
+          response = await api.get("/users/getallproduct");
+        }
 
+        dispatch(setProduct(response?.data?.data || []));
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchProducts();
+  }, [id, searchName, dispatch]);
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
   const handleaddTocart = async (product) => {
@@ -91,32 +95,39 @@ function Shop() {
         </div>
 
         <div className="mt-10 flex flex-col gap-4 border-y border-[#E7E5E4] py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="category-scrollbar flex gap-2 overflow-x-auto pb-2 lg:pb-1">
-            <Link
-              to={"/shop/all"}
-              key="all"
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                id === "all" ?
-                  "bg-[#064E3B] text-white"
-                : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
-              }`}
-            >
-              All
-            </Link>
-            {categories.map((category, index) => (
+          {!searchName ?
+            <div className="category-scrollbar flex gap-2 overflow-x-auto pb-2 lg:pb-1">
               <Link
-                to={`/shop/${category?._id}`}
-                key={category._id}
+                to={"/shop/all"}
+                key="all"
                 className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                  category._id === id ?
+                  id === "all" ?
                     "bg-[#064E3B] text-white"
                   : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
                 }`}
               >
-                {category.name}
+                All
               </Link>
-            ))}
-          </div>
+              {categories.map((category, index) => (
+                <Link
+                  to={`/shop/${category?._id}`}
+                  key={category._id}
+                  className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+                    category._id === id ?
+                      "bg-[#064E3B] text-white"
+                    : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
+                  }`}
+                >
+                  {category.name}
+                </Link>
+              ))}
+            </div>
+          : <h1 className="text-3xl font-bold tracking-tight text-[#064E3B] sm:text-4xl">
+              {searchName ?
+                searchName.charAt(0).toUpperCase() + searchName.slice(1)
+              : ""}
+            </h1>
+          }
           <button
             type="button"
             className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-medium text-[#1C1917] transition hover:border-[#064E3B] hover:text-[#064E3B]"

@@ -7,13 +7,16 @@ import { Provider } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import { RouterProvider } from "react-router-dom";
 import router from "./router/route.jsx";
+import SearchProvider from "./context/searchProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
-      <RouterProvider router={router}/>
+      <SearchProvider>
+        <RouterProvider router={router} />
+      </SearchProvider>
       <App />
-      <ToastContainer/>
+      <ToastContainer />
     </Provider>
   </StrictMode>,
 );

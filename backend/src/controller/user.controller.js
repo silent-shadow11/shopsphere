@@ -159,7 +159,9 @@ const getCategoryAllProduct = asyncHandler(async (req, res) => {
     throw new Apierror(400, "Invaild productId");
   }
 
-  const product = await Product.find({ category: id, isActive: true }).populate("category");
+  const product = await Product.find({ category: id, isActive: true }).populate(
+    "category",
+  );
 
   return res
     .status(200)
@@ -172,6 +174,31 @@ const getCategoryAllProduct = asyncHandler(async (req, res) => {
     );
 });
 
+const searchAll = asyncHandler(async (req, res) => {
+  const { searchName } = req?.query;
+
+  if (!searchName || searchName?.trim() == "") {
+    throw new Apierror(400, "search query is required");
+  }
+  const search = searchName.trim();
+
+  const product = await Product.find({
+    $or: [
+      {
+        name: { $regex: search, $options: "i" },
+      },
+      {
+        brand: { $regex: search, $options: "i" },
+      },
+    ],
+  });
+  console.log(product);
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, product, "Products fetched Sucessfully.."));
+});
+
 export {
   updateAccountDetails,
   updateUserAvatar,
@@ -179,4 +206,5 @@ export {
   getmyOrder,
   getCart,
   getCategoryAllProduct,
+  searchAll,
 };

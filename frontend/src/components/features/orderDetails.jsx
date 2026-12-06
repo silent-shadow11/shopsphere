@@ -16,7 +16,7 @@ function OrderDetails() {
       try {
         const response = await api.get(`/admin/getOrderAdmin/${id}`);
         dispatch(setSingleOrder(response?.data?.data));
-        console.log("Orderdetails", response?.data?.data);
+        // console.log("Orderdetails", response?.data?.data);
         setStatus(response?.data?.data?.orderStatus);
       } catch (error) {
         dispatch(setSingleOrder([]));

@@ -12,16 +12,24 @@ import {
   verifyUser,
 } from "../controller/auth.controller.js";
 import { upload } from "../middleware/multer.middleware.js";
-import { AcessTokenverifyJWT, RefreshTokenverifyJWT } from "../middleware/auth.middleware.js";
+import {
+  AcessTokenverifyJWT,
+  RefreshTokenverifyJWT,
+} from "../middleware/auth.middleware.js";
 import {
   getCart,
   getCategoryAllProduct,
   getmyOrder,
+  searchAll,
   updateAccountDetails,
   UpdateRating,
   updateUserAvatar,
 } from "../controller/user.controller.js";
-import { getAllCategory, getAllProduct, ProductDetails } from "../controller/category.controller.js";
+import {
+  getAllCategory,
+  getAllProduct,
+  ProductDetails,
+} from "../controller/category.controller.js";
 import { isMatched } from "../utils/MatchOtp.js";
 
 const router = Router();
@@ -38,11 +46,9 @@ router.route("/sendOtptoUser").post(
   sendOtptoUser,
 );
 
-router.route("/Verifyotp").post(verifyOtp)
+router.route("/Verifyotp").post(verifyOtp);
 
-router.route("/registerUser").post(
-  registerUser
-);
+router.route("/registerUser").post(registerUser);
 
 router.route("/login").post(upload.none(), loginUser);
 
@@ -56,7 +62,7 @@ router
 
 router.route("/getCurrentUser").get(AcessTokenverifyJWT, getCurrentUser);
 
-router.route("/verifyUser").get(RefreshTokenverifyJWT,verifyUser)
+router.route("/verifyUser").get(RefreshTokenverifyJWT, verifyUser);
 
 // user field .....
 
@@ -81,14 +87,16 @@ router
 
 router.route("/getallproduct").get(getAllProduct);
 
-router.route("/getallCategory").get( getAllCategory);
+router.route("/getallCategory").get(getAllCategory);
 
 router.route("/getmyorder").get(AcessTokenverifyJWT, getmyOrder);
 
 router.route("/getcart").get(AcessTokenverifyJWT, getCart);
 
-router.route("/product/:id").get(ProductDetails)
+router.route(`/product/search`).get(searchAll);
 
-router.route(`/getallCategoryProduct/:id`).get(getCategoryAllProduct)
+router.route("/product/:id").get(ProductDetails);
+
+router.route(`/getallCategoryProduct/:id`).get(getCategoryAllProduct);
 
 export default router;

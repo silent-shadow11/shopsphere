@@ -1,8 +1,12 @@
 import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router-dom";
+import Spinner from "../components/loaders/spinner";
 
 const ProtectRoute = () => {
+  const profile = useSelector((state) => state.auth.profile);
   const isLoggedIn = useSelector((state) => state.auth.login);
+
+  if (!profile) return <Spinner />;
 
   return isLoggedIn ?
       <Outlet />
@@ -13,11 +17,16 @@ const ProtectRoute = () => {
 };
 
 const ProtectRouteAdmin = () => {
-  const isAdmin = useSelector((state) => state.auth.isAdmin);
+  const profile = useSelector((state) => state.auth.profile);
+
+  if (!profile) return <Spinner />;
+
+  const isAdmin = profile?.role?.toLowerCase() === "admin";
+
   return isAdmin ?
       <Outlet />
     : <Navigate
-        to={"*"}
+        to="*"
         replace
       />;
 };

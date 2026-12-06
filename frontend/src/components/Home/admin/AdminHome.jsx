@@ -7,6 +7,7 @@ import {
   setAdminOrder,
   setAdminProduct,
 } from "../../../redux/slice/AdminSilce";
+import { setLoading } from "../../../redux/slice/AuthSilce";
 
 const adminLinks = [
   {
@@ -32,6 +33,7 @@ const adminLinks = [
 function AdminHome() {
   const dispatch = useDispatch();
   useEffect(() => {
+    dispatch(setLoading(true))
     const fetchProduct = async () => {
       try {
         const response = await api.get("/admin/getAllproductAdmin");
@@ -51,12 +53,14 @@ function AdminHome() {
       }
     };
 
+
     fetchOrder();
     fetchProduct();
+    dispatch(setLoading(false))
   }, []);
   const AdminProduct = useSelector((state) => state.admin.adminproduct);
   const AdminOrder = useSelector((state) => state.admin.adminorder);
-  console.log(AdminOrder);
+  // console.log(AdminOrder);
   // console.log(typeof AdminOrder?.[0].items);
 
   const Totalsales = AdminOrder?.filter(

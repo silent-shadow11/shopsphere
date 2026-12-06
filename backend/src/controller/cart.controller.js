@@ -200,25 +200,24 @@ const addTocart = asyncHandler(async (req, res) => {
 });
 
 const removeTocart = asyncHandler(async (req, res) => {
-  const { productId } = req?.params;
+  const { productId } = req.params;
+
   if (!productId) {
-    throw new Apierror(404, "Product Id is required..");
+    throw new Apierror(400, "Product Id is required");
   }
+
   const cart = await Cart.findOne({
     user: req.user._id,
+    "items.product": productId,
   });
 
   if (!cart) {
-    throw new Apierror(404, "Cart not found");
+    throw new Apierror(404, "Product not found in cart");
   }
+
   const item = cart.items.find((item) => item.product.toString() === productId);
 
-  if (!item) {
-    throw new Apierror(404, "Product not found..");
-  }
-
-  const price = item.price;
-  const quantity = item.quantity;
+  const total = item.price * item.quantity;
 
   const updatecart = await Cart.findOneAndUpdate(
     {
@@ -230,21 +229,19 @@ const removeTocart = asyncHandler(async (req, res) => {
         items: { product: productId },
       },
       $inc: {
-        totalprice: -price * quantity,
+        totalprice: -total,
       },
     },
     { new: true },
-  );
+  ).populate("items.product");
 
   if (!updatecart) {
-    throw new Apierror(404, "Product not found");
+    throw new Apierror(404, "Product not found in cart");
   }
-
-  await updatecart.populate("items.product");
 
   return res
     .status(200)
-    .json(new ApiResponse(200, updatecart, "Cart delete sucesfully.."));
+    .json(new ApiResponse(200, updatecart, "Product removed successfully"));
 });
 
 const getcart = asyncHandler(async (req, res) => {
