@@ -19,8 +19,8 @@ function Signin() {
   const [role, setRole] = useState("user");
   const [loading, setLoading] = useState(false);
 
-  const navigate=useNavigate()
-  const dispatch=useDispatch()
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (!avatarFile) {
@@ -34,7 +34,7 @@ function Signin() {
   }, [avatarFile]);
 
   async function handleSubmit(event) {
-    setLoading(true)
+    setLoading(true);
     event.preventDefault();
 
     const formData = new FormData();
@@ -47,17 +47,16 @@ function Signin() {
     formData.append("role", role);
 
     try {
-
       sessionStorage.setItem("verifyEmail", email);
       const response = await api.post("/users/sendOtptoUser", formData);
       console.log(response);
-      if(role.toLowerCase()==="admin"){
-        dispatch(setAdmin(true))
+      if (role.toLowerCase() === "admin") {
+        dispatch(setAdmin(true));
       }
       toast.success("Otp send Sucessfully...");
-      navigate("/verify")
+      navigate("/verify");
     } catch (error) {
-      dispatch(setAdmin(false))
+      dispatch(setAdmin(false));
       console.log(error);
 
       toast.error(
@@ -65,8 +64,8 @@ function Signin() {
           error.message ||
           "something went wrong!!",
       );
-    } finally{
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -241,6 +240,17 @@ function Signin() {
               : "Create account"}
             </button>
           </form>
+          <button
+            type="button"
+            className="flex w-full items-center justify-center gap-3 rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-stone-800 hover:bg-stone-100 mt-2"
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              alt="Google"
+              className="h-5 w-5"
+            />
+            Continue with Google
+          </button>
         </div>
       </div>
     </section>

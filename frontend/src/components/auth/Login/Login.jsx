@@ -7,30 +7,30 @@ import Spinner from "../../loaders/spinner";
 import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
-  const navigate=useNavigate()
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading,setLoading]=useState(false)
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   async function handleSubmit(event) {
     event.preventDefault();
     try {
-      setLoading(true)
+      setLoading(true);
       const response = await api.post("/users/login", { email, password });
       dispatch(setProfile(response?.data?.data));
-      if(response?.data?.data?.role=="admin") dispatch(setAdmin(true)) 
+      if (response?.data?.data?.role == "admin") dispatch(setAdmin(true));
       dispatch(setLogin(true));
       toast.success("Login sucessfully..");
-      navigate('/')
+      navigate("/");
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
           error.message ||
           "something went wrong!!",
       );
-    } finally{
-      setLoading(false)
-  }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -117,14 +117,28 @@ function Login() {
                   onChange={(event) => setPassword(event.target.value)}
                 />
               </div>
-              <button disabled={loading}
+              <button
+                disabled={loading}
                 type="submit"
                 className="w-full rounded-full bg-stone-900 px-5 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:ring-offset-2"
               >
-                {loading?<Spinner/>:"Log in"}
+                {loading ?
+                  <Spinner />
+                : "Log in"}
               </button>
             </form>
 
+            <button
+              type="button"
+              className="flex w-full items-center justify-center gap-3 rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-stone-800 hover:bg-stone-100 mt-2"
+            >
+              <img
+                src="https://www.svgrepo.com/show/475656/google-color.svg"
+                alt="Google"
+                className="h-5 w-5"
+              />
+              Continue with Google
+            </button>
             <p className="mt-6 text-center text-sm text-stone-500">
               New to ShopSphere?{" "}
               <Link

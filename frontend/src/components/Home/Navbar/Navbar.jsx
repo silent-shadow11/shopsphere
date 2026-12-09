@@ -36,9 +36,11 @@ function Navbar() {
           to="/"
           className="flex items-center gap-2 text-xl font-semibold tracking-tight text-stone-900"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#064E3B] text-sm font-bold text-white">
-            S
-          </span>
+          <img
+            src="/social.png"
+            alt="shopsphere logo"
+            className="flex h-8 w-8 items-center justify-center"
+          />
           ShopSphere
         </Link>
         <div className="hidden items-center gap-8 text-sm font-medium text-stone-600 md:flex">
