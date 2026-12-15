@@ -330,16 +330,20 @@ const registerUser = asyncHandler(async (req, res) => {
 
   const accessToken = await generatedAcessToken(refreshToken);
 
+  const isProduction = process.env.NODE_ENV === "production";
+
   return res
     .status(200)
     .cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      sameSite: "strict",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 day
     })
     .cookie("accessToken", accessToken, {
       httpOnly: true,
-      sameSite: "strict",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
     })
     .json(
@@ -387,6 +391,8 @@ const loginUser = asyncHandler(async (req, res) => {
     await generatedRefreshToken(req, user._id);
   const accessToken = await generatedAcessToken(refreshToken);
 
+  const isProduction = process.env.NODE_ENV === "production";
+
   user.refreshToken = hashedRefreshToken;
   await user.save();
   ((req.user = user), (req.session = session));
@@ -394,12 +400,14 @@ const loginUser = asyncHandler(async (req, res) => {
     .status(200)
     .cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      sameSite: "strict",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000, //
     })
     .cookie("accessToken", accessToken, {
       httpOnly: true,
-      sameSite: "strict",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 1 * 24 * 60 * 60 * 1000, //
     })
     .json(new ApiResponse(200, user, "user login sucessfully..."));
@@ -449,11 +457,14 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     );
   }
 
+  const isProduction = process.env.NODE_ENV === "production";
+
   res
     .status(200)
     .cookie("accessToken", accessToken, {
       httpOnly: true,
-      sameSite: "strict",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 1 * 24 * 60 * 60 * 1000, //
     })
     .json(new ApiResponse(200, "AccessToken create successfully..."));
@@ -560,16 +571,21 @@ const auth0Login = asyncHandler(async (req, res) => {
       user.refreshToken = hashedRefreshToken;
       await user.save();
       ((req.user = user), (req.session = session));
+
+      const isProduction = process.env.NODE_ENV === "production";
+
       return res
         .status(200)
         .cookie("refreshToken", refreshToken, {
           httpOnly: true,
-          sameSite: "strict",
+          secure: isProduction,
+          sameSite: isProduction ? "none" : "lax",
           maxAge: 7 * 24 * 60 * 60 * 1000, //
         })
         .cookie("accessToken", accessToken, {
           httpOnly: true,
-          sameSite: "strict",
+          secure: isProduction,
+          sameSite: isProduction ? "none" : "lax",
           maxAge: 1 * 24 * 60 * 60 * 1000, //
         })
         .json(new ApiResponse(200, user, "user login sucessfully..."));
@@ -594,16 +610,20 @@ const auth0Login = asyncHandler(async (req, res) => {
 
       const { password, refreshToken: storedRefreshToken, ...safeUser } = user;
 
+      const isProduction = process.env.NODE_ENV === "production";
+
       return res
         .status(200)
         .cookie("refreshToken", refreshToken, {
           httpOnly: true,
-          sameSite: "strict",
+          secure: isProduction,
+          sameSite: isProduction ? "none" : "lax",
           maxAge: 7 * 24 * 60 * 60 * 1000, // 7 day
         })
         .cookie("accessToken", accessToken, {
           httpOnly: true,
-          sameSite: "strict",
+          secure: isProduction,
+          sameSite: isProduction ? "none" : "lax",
           maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
         })
         .json(new ApiResponse(200, safeUser, "User create Successfully"));
@@ -713,7 +733,7 @@ const resetPassword = asyncHandler(async (req, res) => {
     throw new Apierror(401, "Reset token is missing");
   }
   if (!password) {
-    throw new Apierror(401,"password is required...");
+    throw new Apierror(401, "password is required...");
   }
   const tokenHash = crypto
     .createHash("sha256")
