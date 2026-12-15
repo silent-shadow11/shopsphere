@@ -3,9 +3,17 @@ import { Navigate, Outlet } from "react-router-dom";
 import Spinner from "../components/loaders/spinner";
 
 const ProtectRoute = () => {
-  const { profile, login, loading } = useSelector((state) => state.auth);
+  const {
+    authLoading,
+    productLoading,
+    categoryLoading,
+    cartLoading,
+    orderLoading,
+  } = useSelector((state) => state.loading);
 
-  if (loading) {
+  const { profile, login } = useSelector((state) => state.auth);
+
+  if (authLoading) {
     return <Spinner />;
   }
 
@@ -22,13 +30,23 @@ const ProtectRoute = () => {
 };
 
 const ProtectRouteAdmin = () => {
-  const { profile, loading } = useSelector((state) => state.auth);
+  const { authLoading } = useSelector((state) => state.loading);
+  const { profile, login } = useSelector((state) => state.auth);
 
-  if (loading) return <Spinner />;
+  if (authLoading) return <Spinner />;
+
+  if (!login || !profile) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+      />
+    );
+  }
 
   const isAdmin = profile?.role?.toLowerCase() === "admin";
   if (!isAdmin) {
-    return <Navigate to={"*"} />;
+    return <Navigate to={"/"} />;
   }
   return <Outlet />;
 };

@@ -1,18 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Minus, MinusIcon, Plus, PlusIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import api from "../../../lib/axios";
 import { setCart, setLoading } from "../../../redux/slice/AuthSilce";
 import { toast } from "react-toastify";
+import { setCartLoading } from "../../../redux/slice/LoadingSilce";
 
 function Cart() {
   const [loading, setloading] = useState(false);
   const items = useSelector((state) => state.auth.cart);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (!items) {
+      const fetchCart = async () => {
+        dispatch(setCartLoading(true));
+
+        try {
+          const response = await api.get("/cart/getcart");
+
+          dispatch(setCart(response?.data?.data || []));
+        } catch (error) {
+          console.error(error);
+        } finally {
+          dispatch(setCartLoading(false));
+        }
+      };
+
+      fetchCart();
+    }
+  }, [items, dispatch]);
   console.log(items?.items);
   const allCart = items?.items || [];
   // console.log(allCart?.[0]?.product.images?.[0]?.url);
-  const dispatch = useDispatch();
   const subtotal = allCart.reduce((acc, order) => {
     return acc + order.quantity * order.price;
   }, 0);
@@ -40,7 +60,7 @@ function Cart() {
 
   async function removeItem(id) {
     try {
-      setloading(true)
+      setloading(true);
       const response = await api.delete(`cart/removeCart/${id}`);
       dispatch(setCart(response?.data?.data || []));
     } catch (error) {
@@ -49,8 +69,8 @@ function Cart() {
           error?.message ||
           "Something went wrong",
       );
-    }finally{
-      setloading(false)
+    } finally {
+      setloading(false);
     }
   }
 

@@ -45,8 +45,8 @@ function Order() {
         paymentStatus: "pending",
       });
       toast.success("Order placed sucessfully...");
-      console.log(response?.data?.data )
-      dispatch(addOrder(response?.data?.data || []));
+      console.log(response?.data?.data);
+      dispatch(addOrder(response?.data?.data?.order || []));
       dispatch(setCart([]));
     } catch (error) {
       toast.error("Order Failed..");

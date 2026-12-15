@@ -23,7 +23,14 @@ export const isMatched = async (req) => {
       otp: hashedInputOTP,
       expireAt: { $gt: new Date() },
     });
+    console.log(otp);
   } catch (error) {
+    if (otp == null) {
+      throw new Apierror(
+        400,
+        "OTP not found or expired. Please request a new OTP",
+      );
+    }
     throw new Apierror(500, "database Error");
   }
   if (otp == null) {

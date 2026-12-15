@@ -4,6 +4,7 @@ import { Order } from "../models/order.model.js";
 import { Apierror } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { Product } from "../models/product.model.js";
 
 const createOrder = asyncHandler(async (req, res) => {
   const user = req?.user;
@@ -22,8 +23,58 @@ const createOrder = asyncHandler(async (req, res) => {
   if (!cart || cart.items.length === 0) {
     throw new Apierror(400, "Cart is empty");
   }
+  const availableitems = [];
+  const unavailableitems = [];
+  const availableProductAndQuantity = cart.items.map(async (item) => {
+    const product = item.product._id;
+    const quantity = item.quantity;
+    const response = await Product.findOneAndUpdate(
+      {
+        _id: product,
+        stock: { $gt: 0 },
+      },
+      [
+        {
+          $set: {
+            stock: {
+              $max: [0, { $subtract: ["$stock", quantity] }],
+            },
+          },
+        },
+      ],
+      {
+        returnDocument: "before",
+        updatePipeline: true,
+      },
+    );
 
-  const orderItems = cart.items.map((item) => ({
+    if (!response) {
+      unavailableitems.push(item);
+      return;
+    } else {
+      const orderQuantity = Math.min(response.stock, quantity);
+      availableitems.push({
+        ...item.toObject(),
+        quantity: orderQuantity,
+      });
+
+      if (orderQuantity < quantity) {
+        unavailableitems.push({
+          ...item.toObject(),
+          quantity: quantity - orderQuantity,
+        });
+      }
+    }
+  });
+  await Promise.all(availableProductAndQuantity);
+
+  console.log(availableitems);
+
+  if (availableitems.length === 0) {
+    throw new Apierror(400, "No products available for order");
+  }
+
+  const orderItems = availableitems.map((item) => ({
     name: item.product.name,
     product: item.product._id,
     price: item.price,
@@ -31,13 +82,14 @@ const createOrder = asyncHandler(async (req, res) => {
     image: item.images,
   }));
 
+  console.log(orderItems);
   const customer = {
     name: name,
     email: email,
     phone: phone,
   };
 
-  const totalAmount = cart.items.reduce((total, item) => {
+  const totalAmount = availableitems.reduce((total, item) => {
     return total + item.product.price * item.quantity;
   }, 0);
   const order = await Order.create({
@@ -49,16 +101,22 @@ const createOrder = asyncHandler(async (req, res) => {
     paymentMethod: paymentMethod,
     paymentStatus: paymentStatus,
   });
-
+  console.log(order);
   cart.items = [];
   await cart.save();
 
   return res
     .status(200)
-    .json(new ApiResponse(200, order, "order placed successfully..."));
+    .json(
+      new ApiResponse(
+        200,
+        { order, unavailableitems },
+        "order placed successfully...",
+      ),
+    );
 });
 
-const deleteOrder = asyncHandler(async (req, res) => {
+const CancelOrder = asyncHandler(async (req, res) => {
   const user = req?.user;
   const { orderId } = req?.params;
 
@@ -66,14 +124,36 @@ const deleteOrder = asyncHandler(async (req, res) => {
     throw new Apierror(400, "Invalid Order ID");
   }
 
-  const order = await Order.findOneAndDelete({
-    _id: orderId,
-    user: user._id,
-  });
+  const order = await Order.findOneAndUpdate(
+    {
+      _id: orderId,
+      orderStatus: { $nin: ["Delivered", "Cancelled"] },
+      user: user._id,
+    },
+    {
+      $set: { orderStatus: "Cancelled" },
+    },
+  );
+
+  console.log(order?.items);
 
   if (!order) {
     throw new Apierror(404, "Order not found");
   }
+
+  await Promise.all(
+    order.items.map(async (item) => {
+      const productId = item.product;
+      const quantity = item.quantity;
+
+      await Product.updateOne(
+        { _id: productId },
+        {
+          $inc: { stock: quantity },
+        },
+      );
+    }),
+  );
 
   return res
     .status(200)
@@ -82,11 +162,11 @@ const deleteOrder = asyncHandler(async (req, res) => {
 
 const updateOrderStatus = asyncHandler(async (req, res) => {
   console.log(1);
-  
-  const { orderId} = req.params;
-  const {status}=req?.body;
+
+  const { orderId } = req.params;
+  const { status } = req?.body;
   const user = req?.user;
-  console.log(orderId)
+  console.log(orderId);
 
   if (!orderId || !status) {
     throw new Apierror(400, "OrderId and status required..");
@@ -122,6 +202,21 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
     },
   );
 
+  if (status === "Cancelled") {
+    await Promise.all(
+      order.items.map(async (item) => {
+        const productId = item.product;
+        const quantity = item.quantity;
+
+        await Product.updateOne(
+          { _id: productId },
+          {
+            $inc: { stock: quantity },
+          },
+        );
+      }),
+    );
+  }
   return res
     .status(200)
     .json(new ApiResponse(200, order, "Order updated successfully.."));
@@ -178,6 +273,8 @@ const getMyOrders = asyncHandler(async (req, res) => {
 const getOrderById = asyncHandler(async (req, res) => {
   const user = req.user;
   const { orderId } = req.params;
+  console.log(1);
+  console.log(orderId);
   if (orderId.trim() === "") {
     throw new Apierror(404, "orderId is required...");
   }
@@ -202,10 +299,9 @@ const getOrderById = asyncHandler(async (req, res) => {
 
 export {
   createOrder,
-  deleteOrder,
+  CancelOrder,
   updateOrder,
   getMyOrders,
   getOrderById,
   updateOrderStatus,
-  
 };

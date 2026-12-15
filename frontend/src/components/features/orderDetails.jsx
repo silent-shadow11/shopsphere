@@ -8,13 +8,13 @@ import api from "../../lib/axios";
 
 function OrderDetails() {
   const dispatch = useDispatch();
-  const { id } = useParams();
+  const { orderId } = useParams();
   const [status, setStatus] = useState("");
 
   useEffect(() => {
     const fetchOrderByid = async () => {
       try {
-        const response = await api.get(`/admin/getOrderAdmin/${id}`);
+        const response = await api.get(`order/getOrder/${orderId}`);
         dispatch(setSingleOrder(response?.data?.data));
         // console.log("Orderdetails", response?.data?.data);
         setStatus(response?.data?.data?.orderStatus);
@@ -44,13 +44,11 @@ function OrderDetails() {
     documentTitle: `Invoice-${orderDetails?._id || "order"}`,
   });
 
-
-    const UpdateStatus = async (newstatus) => {
+  const cancelOrder = async () => {
     try {
-      const response = await api.post("/admin/UpdateOrderAdmin", {
-        orderId: orderDetails?._id,
-        status: newstatus,
-      });
+      const orderId = orderDetails?._id;
+
+      const response = await api.delete(`order/cancelorder/${orderId}`);
       dispatch(setSingleOrder(response?.data?.data));
       toast.success("Order Cancelled Successfully..");
     } catch (error) {
@@ -102,7 +100,7 @@ function OrderDetails() {
               className="rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-700 transition hover:border-red-300 hover:bg-red-100"
               onClick={() => {
                 setStatus("Cancelled");
-                UpdateStatus("Cancelled");
+                cancelOrder()
               }}
             >
               Cancel order

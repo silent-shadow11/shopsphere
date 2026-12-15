@@ -8,22 +8,16 @@ import { ToastContainer } from "react-toastify";
 import { RouterProvider } from "react-router-dom";
 import router from "./router/route.jsx";
 import SearchProvider from "./context/searchProvider.jsx";
-import { Auth0Provider } from "@auth0/auth0-react";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <Provider store={store}>
+  <Provider store={store}>
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
       <SearchProvider>
+        <App />
         <RouterProvider router={router} />
       </SearchProvider>
-      <Auth0Provider
-        domain="dev-xvblcjfgmnpnh88i.us.auth0.com"
-        clientId="wuiH4venHc7hJF8llw0beaS6Mt56E29Y"
-        authorizationParams={{ redirect_uri: window.location.origin }}
-      >
-        <App />
-      </Auth0Provider>
-      <ToastContainer />
-    </Provider>
-  </StrictMode>,
+    </GoogleOAuthProvider>
+    <ToastContainer />
+  </Provider>,
 );

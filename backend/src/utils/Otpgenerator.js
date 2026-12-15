@@ -8,7 +8,14 @@ import { sendEmail } from "./gmail.js";
 import { ApiResponse } from "./ApiResponse.js";
 import { PendingRegistration } from "../models/pendingRegistration.model.js";
 
-const Otpgenerator = async (email, prevAttempt = 0) => {
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const OTP_EXPIRY_MS = 5 * 60 * 1000;
+
+const Otpgenerator = async (
+  email,
+  prevAttempt = 0,
+  { cleanupPendingOnError = true } = {},
+) => {
   try {
     await OtpModel.updateOne(
       { email },
@@ -39,13 +46,13 @@ const Otpgenerator = async (email, prevAttempt = 0) => {
       {
         email: email,
         createdAt: {
-          $lte: new Date(now.getTime() - 5 * 60 * 1000),
+          $lte: new Date(now.getTime() - OTP_RESEND_COOLDOWN_MS),
         },
       },
       {
         $set: {
           otp: HashedOtp,
-          expireAt: new Date(Date.now() + 5 * 60 * 1000),
+          expireAt: new Date(now.getTime() + OTP_EXPIRY_MS),
           createdAt: now,
         },
         $inc: {
@@ -61,7 +68,7 @@ const Otpgenerator = async (email, prevAttempt = 0) => {
   if (!OTP) {
     throw new Apierror(
       429,
-      "Please wait 5 minutes before requesting a new OTP",
+      "Please wait 1 minute before requesting a new OTP",
     );
   }
   /// send email
@@ -124,7 +131,9 @@ const Otpgenerator = async (email, prevAttempt = 0) => {
       await OtpModel.deleteOne({ _id: OTP._id,otp:HashedOtp });
     }
 
-    await PendingRegistration.findOneAndDelete({ email });
+    if (cleanupPendingOnError) {
+      await PendingRegistration.findOneAndDelete({ email });
+    }
 
     throw new Apierror(500, "Unable to send verification email");
   }

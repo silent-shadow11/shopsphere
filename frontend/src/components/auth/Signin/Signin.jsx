@@ -6,6 +6,7 @@ import Spinner from "../../loaders/spinner";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setAdmin } from "../../../redux/slice/AuthSilce";
+import GoogleLoginButton from "../Google/googleLogin";
 
 function Signin() {
   const fieldClassName =
@@ -103,7 +104,6 @@ function Signin() {
           <p className="mt-2 text-sm text-stone-500">
             Create an account to save your finds and check out faster.
           </p>
-
           <form
             className="mt-8 space-y-4"
             onSubmit={handleSubmit}
@@ -240,17 +240,8 @@ function Signin() {
               : "Create account"}
             </button>
           </form>
-          <button
-            type="button"
-            className="flex w-full items-center justify-center gap-3 rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-stone-800 hover:bg-stone-100 mt-2"
-          >
-            <img
-              src="https://www.svgrepo.com/show/475656/google-color.svg"
-              alt="Google"
-              className="h-5 w-5"
-            />
-            Continue with Google
-          </button>
+          <h1 className="flex justify-center mt-1 text-black">or</h1>{" "}
+          <GoogleLoginButton />
         </div>
       </div>
     </section>

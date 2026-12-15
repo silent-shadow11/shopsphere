@@ -17,7 +17,7 @@ function Order() {
       const response = await api.delete(`order/cancelorder/${orderId}`, {
         data: { status: "Cancelled" },
       });
-      // console.log(response.data.data);
+      console.log(response.data.data);
       dispatch(setOrder(orders.filter((order) => order._id !== orderId)));
       toast.warning("Order cancelled ");
       setOrderToCancel(null);

@@ -34,7 +34,7 @@ export const AcessTokenverifyJWT = asyncHandler(async (req, _, next) => {
       throw new Apierror(404, "user session are expiry..");
     }
     req.session = session;
-    req.user = user;
+    req.user = user;    
     next();
   } catch (error) {
     throw new Apierror(401, error?.message || "invalid access Token");

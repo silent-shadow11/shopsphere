@@ -16,12 +16,15 @@ const UserSchema = new Schema(
     },
     password: {
       type: String,
-      require: true,
       trim: true,
     },
     fullname: {
       type: String,
       require: true,
+    },
+    phoneNumber: {
+      type: String,
+      trim: true,
     },
     avater: {
       type: String,

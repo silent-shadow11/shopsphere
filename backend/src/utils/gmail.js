@@ -1,8 +1,6 @@
-
 import "dotenv/config";
 import { google } from "googleapis";
 import { Apierror } from "./ApiError.js";
-
 
 // Check environment variables
 const requiredEnv = [
@@ -23,7 +21,7 @@ for (const key of requiredEnv) {
 const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  process.env.GOOGLE_REDIRECT_URI
+  process.env.GOOGLE_REDIRECT_URI,
 );
 
 oauth2Client.setCredentials({
@@ -39,9 +37,9 @@ const gmail = google.gmail({
 // Send email
 const sendEmail = async (to, subject, html) => {
   if (!to || !subject || !html) {
-    throw new Apierror (
+    throw new Apierror(
       400,
-      "Recipient, subject, and email content are required"
+      "Recipient, subject, and email content are required",
     );
   }
 
@@ -56,9 +54,7 @@ const sendEmail = async (to, subject, html) => {
       html,
     ].join("\r\n");
 
-    const encodedMessage = Buffer
-      .from(message)
-      .toString("base64url");
+    const encodedMessage = Buffer.from(message).toString("base64url");
 
     const response = await gmail.users.messages.send({
       userId: "me",
@@ -68,14 +64,12 @@ const sendEmail = async (to, subject, html) => {
     });
 
     return response.data;
-
   } catch (error) {
-    console.error("Gmail API Error:", error.message);
+    console.error("Gmail API Error:", error);
+    console.error("Error message:", error.message);
+    console.error("Google API response:", error.response?.data);
 
-    throw new Apierror(
-      502,
-      "Unable to send email through Gmail"
-    );
+    throw new Apierror(502, "Unable to send email through Gmail");
   }
 };
 

@@ -46,6 +46,8 @@ function OTPVerify({ onVerify, onResend }) {
     }
   }
 
+  
+
   return (
     <section
       className="grid min-h-screen place-items-center bg-[#f7f6f2] px-5 py-8 text-stone-900"

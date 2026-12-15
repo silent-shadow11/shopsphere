@@ -30,17 +30,18 @@ function Categories() {
               Explore pieces picked for every corner of your everyday life.
             </p>
           </div>
-          <a
-            href="#shop"
+          <Link
+            to={"/shop/all"}
             className="text-sm font-medium text-[#064E3B] underline underline-offset-4 transition hover:text-[#022C22]"
           >
             Shop all pieces
-          </a>
+          </Link>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {category.map((category, index) => (
-            <Link to={`/shop/${category?._id}`}
+            <Link
+              to={`/shop/${category?._id}`}
               className="group relative aspect-[4/3] overflow-hidden bg-stone-200"
             >
               <img

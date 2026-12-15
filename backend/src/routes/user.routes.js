@@ -1,12 +1,17 @@
 import { Router } from "express";
 import {
+  auth0Login,
   changeCurrentPassword,
+  fogetPassword,
+  forgetPasswordOtpVerify,
   getCurrentUser,
   loginUser,
   logoutAlldevice,
   logoutUser,
   refreshAccessToken,
   registerUser,
+  resendOtp,
+  resetPassword,
   sendOtptoUser,
   verifyOtp,
   verifyUser,
@@ -98,5 +103,16 @@ router.route(`/product/search`).get(searchAll);
 router.route("/product/:id").get(ProductDetails);
 
 router.route(`/getallCategoryProduct/:id`).get(getCategoryAllProduct);
+
+router.route(`/google`).post(auth0Login);
+
+router.route("/forget-password").post(fogetPassword);
+
+router.route("/resendOtp").post(resendOtp);
+
+router.route("/forgetPassword-otp-verify").post(forgetPasswordOtpVerify);
+
+router.route("/resetPassword").post(resetPassword);
+
 
 export default router;

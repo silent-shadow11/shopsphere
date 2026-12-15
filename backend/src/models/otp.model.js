@@ -15,7 +15,7 @@ const OtpSchema=new Schema({
     },
     expireAt:{
         type:Date,
-        expires:300
+        expires:0
     },
     attempts:{
         type:Number,

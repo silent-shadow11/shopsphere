@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useDispatch} from "react-redux";
+import { useDispatch } from "react-redux";
 import api from "../../lib/axios";
 import { setProfile } from "../../redux/slice/AuthSilce";
 import { toast } from "react-toastify";
@@ -10,7 +10,8 @@ function ProfileEdit() {
   const [username, setUsername] = useState("");
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState("");
-  const [loading,setLoading]=useState(false)
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   useEffect(() => {
     if (!avatarFile) {
@@ -24,15 +25,18 @@ function ProfileEdit() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setLoading(true)
-    if(!fullname && !username && !avatarPreview){
-        toast.error("Minimum 1 field to require")
+    setLoading(true);
+    if (!fullname && !username && !avatarPreview && !phoneNumber) {
+      toast.error("Minimum 1 field to require");
     }
-    if (fullname || username) {
+
+    console.log(phoneNumber);
+    if (fullname || username || phoneNumber) {
       try {
         const response = await api.post("/users/UpdateAccountDetails", {
           fullname,
           username,
+          phoneNumber,
         });
         console.log(response?.data?.data);
         dispatch(setProfile(response?.data?.data));
@@ -56,7 +60,7 @@ function ProfileEdit() {
         toast.error("Update failed...");
       }
     }
-    setLoading(false)
+    setLoading(false);
   };
 
   return (
@@ -87,6 +91,23 @@ function ProfileEdit() {
               placeholder="Enter your full name"
               className="mt-2 w-full border border-[#D6D3D1] bg-white px-4 py-3 text-sm text-[#1C1917] outline-none transition placeholder:text-[#A8A29E] focus:border-[#064E3B] focus:ring-2 focus:ring-[#064E3B]/10"
               onChange={(e) => setFullname(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="phoneNumber"
+              className="text-sm font-medium text-[#1C1917]"
+            >
+              Phone Number
+            </label>
+            <input
+              id="phoneNumber"
+              name="phoneNumber"
+              type="text"
+              placeholder="Enter your Phone Number"
+              className="mt-2 w-full border border-[#D6D3D1] bg-white px-4 py-3 text-sm text-[#1C1917] outline-none transition placeholder:text-[#A8A29E] focus:border-[#064E3B] focus:ring-2 focus:ring-[#064E3B]/10"
+              onChange={(e) => setPhoneNumber(e.target.value)}
             />
           </div>
 
@@ -134,12 +155,14 @@ function ProfileEdit() {
           </div>
 
           <button
-          disabled={loading}
+            disabled={loading}
             type="submit"
             className="w-full bg-[#064E3B] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#043C2D] focus:outline-none focus:ring-2 focus:ring-[#064E3B] focus:ring-offset-2"
             onClick={(event) => handleSubmit(event)}
           >
-        {loading?<Spinner/>:"Save Changes"}
+            {loading ?
+              <Spinner />
+            : "Save Changes"}
           </button>
         </form>
       </div>

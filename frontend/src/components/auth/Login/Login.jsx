@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../../lib/axios";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
-import { setAdmin, setLogin, setProfile } from "../../../redux/slice/AuthSilce";
+import {
+  setAdmin,
+  setCart,
+  setLogin,
+  setProfile,
+} from "../../../redux/slice/AuthSilce";
 import Spinner from "../../loaders/spinner";
 import { Link, useNavigate } from "react-router-dom";
+import { useGoogleLogin } from "@react-oauth/google";
+import GoogleLoginButton from "../Google/googleLogin";
+import { setCartLoading } from "../../../redux/slice/LoadingSilce";
 
 function Login() {
   const navigate = useNavigate();
@@ -21,6 +29,18 @@ function Login() {
       if (response?.data?.data?.role == "admin") dispatch(setAdmin(true));
       dispatch(setLogin(true));
       toast.success("Login sucessfully..");
+      dispatch(setCartLoading(true));
+      try {
+        const response = await api.get("/cart/getcart");
+        // console.log(response?.data?.data);
+
+        dispatch(setCart(response?.data?.data || []));
+        // console.log(response);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        dispatch(setCartLoading(false));
+      }
       navigate("/");
     } catch (error) {
       toast.error(
@@ -30,6 +50,24 @@ function Login() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function forgetPassword() {
+    try {
+      if (!email) {
+        toast.error("email field required..");
+        return;
+      }
+      const response = await api.post("users/forget-password", {
+        email,
+      });
+      if (response.status == 200) {
+        sessionStorage.setItem("verifyEmail", email);
+        navigate("/reset-password-otpverify");
+      }
+    } catch (error) {
+      console.log(error);
     }
   }
 
@@ -66,7 +104,6 @@ function Login() {
             <p className="mt-2 text-sm text-stone-500">
               Pick up where you left off.
             </p>
-
             <form
               className="mt-8 space-y-5"
               onSubmit={handleSubmit}
@@ -98,12 +135,13 @@ function Login() {
                   >
                     Password
                   </label>
-                  <a
-                    href="#forgot-password"
+                  <button
+                    type="button"
                     className="text-xs font-medium text-emerald-800 transition hover:text-emerald-950"
+                    onClick={forgetPassword}
                   >
                     Forgot password?
-                  </a>
+                  </button>
                 </div>
                 <input
                   id="login-password"
@@ -127,18 +165,8 @@ function Login() {
                 : "Log in"}
               </button>
             </form>
-
-            <button
-              type="button"
-              className="flex w-full items-center justify-center gap-3 rounded-full border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-stone-800 hover:bg-stone-100 mt-2"
-            >
-              <img
-                src="https://www.svgrepo.com/show/475656/google-color.svg"
-                alt="Google"
-                className="h-5 w-5"
-              />
-              Continue with Google
-            </button>
+            <h1 className="flex justify-center mt-1 text-black">or</h1>{" "}
+            <GoogleLoginButton />
             <p className="mt-6 text-center text-sm text-stone-500">
               New to ShopSphere?{" "}
               <Link

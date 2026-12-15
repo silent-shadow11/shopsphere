@@ -11,6 +11,8 @@ import { Otpgenerator } from "../utils/Otpgenerator.js";
 import { PendingRegistration } from "../models/pendingRegistration.model.js";
 import { isMatched } from "../utils/MatchOtp.js";
 import { OtpModel } from "../models/otp.model.js";
+import { OAuth2Client } from "google-auth-library";
+import { ResetToken } from "../models/resetToken.model.js";
 
 const generatedAcessToken = async (refreshToken) => {
   let decodedToken;
@@ -500,6 +502,9 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
+  console.log(1);
+  console.log(req.user);
+
   const user = await User.findById(req.user._id).select("-password");
 
   if (!user) {
@@ -509,6 +514,238 @@ const getCurrentUser = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, user, "user fetch sucessfully..."));
+});
+
+const auth0Login = asyncHandler(async (req, res) => {
+  try {
+    const { code } = req.body;
+    if (!code) {
+      throw new Apierror(400, "Authorization code is required");
+    }
+
+    const client = new OAuth2Client(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+    );
+
+    const { tokens } = await client.getToken({
+      code,
+      redirect_uri: "postmessage",
+    });
+
+    const ticket = await client.verifyIdToken({
+      idToken: tokens.id_token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+
+    const {
+      sub,
+      email,
+      email_verified,
+      name,
+      picture,
+      given_name,
+      family_name,
+    } = payload;
+
+    let user = await User.findOne({ email }).select("-password");
+
+    if (user) {
+      const { refreshToken, hashedRefreshToken, session } =
+        await generatedRefreshToken(req, user._id);
+      const accessToken = await generatedAcessToken(refreshToken);
+
+      user.refreshToken = hashedRefreshToken;
+      await user.save();
+      ((req.user = user), (req.session = session));
+      return res
+        .status(200)
+        .cookie("refreshToken", refreshToken, {
+          httpOnly: true,
+          sameSite: "strict",
+          maxAge: 7 * 24 * 60 * 60 * 1000, //
+        })
+        .cookie("accessToken", accessToken, {
+          httpOnly: true,
+          sameSite: "strict",
+          maxAge: 1 * 24 * 60 * 60 * 1000, //
+        })
+        .json(new ApiResponse(200, user, "user login sucessfully..."));
+    } else {
+      const user = await User.create({
+        username: given_name,
+        fullname: name,
+        email: email,
+        isverified: email_verified,
+        ...(picture && { avater: picture }),
+      });
+
+      const { refreshToken, hashedRefreshToken } = await generatedRefreshToken(
+        req,
+        user._id,
+      );
+      user.refreshToken = hashedRefreshToken;
+
+      await user.save();
+
+      const accessToken = await generatedAcessToken(refreshToken);
+
+      const { password, refreshToken: storedRefreshToken, ...safeUser } = user;
+
+      return res
+        .status(200)
+        .cookie("refreshToken", refreshToken, {
+          httpOnly: true,
+          sameSite: "strict",
+          maxAge: 7 * 24 * 60 * 60 * 1000, // 7 day
+        })
+        .cookie("accessToken", accessToken, {
+          httpOnly: true,
+          sameSite: "strict",
+          maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
+        })
+        .json(new ApiResponse(200, safeUser, "User create Successfully"));
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "Google authentication failed",
+    });
+  }
+});
+
+const fogetPassword = asyncHandler(async (req, res) => {
+  const { email } = req?.body;
+  const user = await User.findOne({ email: email });
+  if (user) {
+    await Otpgenerator(email, 0);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, email, "Otp generated sucessfully..."));
+  } else {
+    throw new Apierror(400, "Email not registered..");
+  }
+});
+
+const resendOtp = asyncHandler(async (req, res) => {
+  const email = req.body?.email?.trim();
+  if (!email) {
+    throw new Apierror(400, "Email is required");
+  }
+
+  const [registeredUser, pendingUser] = await Promise.all([
+    User.findOne({ email }),
+    PendingRegistration.findOne({ email, isverified: false }),
+  ]);
+
+  if (!registeredUser && !pendingUser) {
+    throw new Apierror(404, "Email not registered");
+  }
+
+  await Otpgenerator(email, 0, { cleanupPendingOnError: false });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, email, "Otp generated sucessfully..."));
+});
+
+const forgetPasswordOtpVerify = asyncHandler(async (req, res) => {
+  const { otp, email } = req.body;
+  console.log(otp);
+
+  console.log(email);
+  if (!otp) {
+    throw new Apierror(400, "OTP is required");
+  }
+
+  const hashedInputOTP = crypto
+    .createHash("sha256")
+    .update(String(otp))
+    .digest("hex");
+
+  let verifyotp;
+  try {
+    verifyotp = await OtpModel.findOneAndDelete({
+      email: email,
+      otp: hashedInputOTP,
+      expireAt: { $gt: new Date() },
+    });
+    console.log(verifyotp);
+  } catch (error) {
+    throw new Apierror(500, error);
+  }
+  if (verifyotp == null) {
+    throw new Apierror(400, "OTP not matched or expired");
+  }
+
+  const resetToken = crypto.randomBytes(32).toString("hex");
+
+  const tokenHash = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+  await ResetToken.findOneAndUpdate(
+    { email: email },
+    {
+      tokenHash,
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+    },
+    { upsert: true },
+  );
+
+  return res
+    .status(200)
+    .cookie("resetToken", resetToken, {
+      httpOnly: true,
+      sameSite: "strict",
+      maxAge: 5 * 60 * 1000, //5min
+    })
+    .json(new ApiResponse(200, verifyotp, "otp verify successfully..."));
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  const { password } = req.body;
+  const resetToken = req.cookies?.resetToken;
+  if (!resetToken) {
+    throw new Apierror(401, "Reset token is missing");
+  }
+  if (!password) {
+    throw new Apierror(401,"password is required...");
+  }
+  const tokenHash = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+  const ispresent = await ResetToken.findOneAndDelete({
+    tokenHash: tokenHash,
+    expiresAt: { $gt: new Date() },
+  });
+
+  if (!ispresent) {
+    throw new Apierror(401, "Invalid or expired reset token");
+  }
+
+  const email = ispresent.email;
+  const passwordHash = crypto
+    .createHash("sha256")
+    .update(String(password))
+    .digest("hex");
+  const user = await User.findOneAndUpdate(
+    { email: email },
+    { password: passwordHash },
+  ).select("-password");
+
+  if (!user) {
+    throw new Apierror(400, "user not found");
+  }
+  return res
+    .status(200)
+    .clearCookie("resetToken")
+    .json(new ApiResponse(200, {}, "user "));
 });
 
 export {
@@ -525,4 +762,9 @@ export {
   verifyOtp,
   rotateRefreshAcessToken,
   verifyUser,
+  auth0Login,
+  fogetPassword,
+  resendOtp,
+  forgetPasswordOtpVerify,
+  resetPassword,
 };

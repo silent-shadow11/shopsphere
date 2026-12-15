@@ -10,24 +10,16 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { DeleteOnCloudinary, UploadOnCloudinary } from "../utils/cloudinary.js";
 
 const updateAccountDetails = asyncHandler(async (req, res) => {
-  const { username, fullname } = req?.body;
+  const { username, fullname, phoneNumber } = req?.body;
+  console.log(phoneNumber);
 
-  if (!username?.trim() && !fullname?.trim()) {
+  if (!username?.trim() && !fullname?.trim() && !phoneNumber?.trim()) {
     throw new Apierror(404, "Atleast One field required...");
   }
 
   const user = await User.findById(req.user._id);
   if (!user) {
     throw new Apierror(404, "user not found");
-  }
-  if (username?.trim()) {
-    const existedUsername = await User.findOne({
-      username: username,
-      _id: { $ne: req.user._id },
-    });
-    if (existedUsername) {
-      throw new Apierror(409, "user name already present...");
-    }
   }
 
   const Updateduser = await User.findByIdAndUpdate(
@@ -36,6 +28,7 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
       $set: {
         fullname: fullname?.trim() || user.fullname,
         username: username?.trim() || user.username,
+        phoneNumber: phoneNumber?.trim() || user.phoneNumber,
       },
     },
     { new: true },

@@ -8,15 +8,15 @@ import { useReactToPrint } from "react-to-print";
 
 function AdminOrderDetails() {
   const dispatch = useDispatch();
-  const { id } = useParams();
+  const { orderId } = useParams();
   const [status, setStatus] = useState("");
 
   useEffect(() => {
     const fetchOrderByid = async () => {
       try {
-        const response = await api.get(`/admin/getOrderAdmin/${id}`);
+        const response = await api.get(`order/getOrder/${orderId}`);
         dispatch(setAdminSingleOrder(response?.data?.data));
-        console.log("Orderdetails",response?.data?.data);
+        console.log("Orderdetails", response?.data?.data);
         setStatus(response?.data?.data?.orderStatus);
       } catch (error) {
         dispatch(setAdminSingleOrder([]));
@@ -36,7 +36,7 @@ function AdminOrderDetails() {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const UpdateStatus = async (newstatus) => {
+  const UpdateSta = async (newstatus) => {
     try {
       const response = await api.post("/admin/UpdateOrderAdmin", {
         orderId: orderDetails?._id,
@@ -100,8 +100,8 @@ function AdminOrderDetails() {
               type="button"
               className="rounded-full border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-700 transition hover:border-red-300 hover:bg-red-100"
               onClick={() => {
-                setStatus("Cancelled")
-                UpdateStatus("Cancelled")
+                setStatus("Cancelled");
+                UpdateStatus("Cancelled");
               }}
             >
               Cancel order

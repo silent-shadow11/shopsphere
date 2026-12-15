@@ -24,6 +24,9 @@ import OrderDetails from "../components/features/orderDetails.jsx";
 import NotFound from "../components/features/notFound.jsx";
 import { ProtectRoute, ProtectRouteAdmin } from "./ProtectedRoute.jsx";
 
+import ResetPasswordOTPVerify from "../components/auth/forgetPassword/Otpverify.jsx";
+import ResetPassword from "../components/auth/forgetPassword/resetPassword.jsx";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -48,6 +51,14 @@ const router = createBrowserRouter([
       {
         path: "/verify",
         element: <OTPVerify />,
+      },
+      {
+        path: "/reset-password-otpverify",
+        element: <ResetPasswordOTPVerify />,
+      },
+      {
+        path: "/resetPassword",
+        element: <ResetPassword />,
       },
       //ProtectRoute
       {
@@ -78,7 +89,7 @@ const router = createBrowserRouter([
             element: <ProfileEdit />,
           },
           {
-            path: "/orderDetails/:id",
+            path: "/orderDetails/:orderId",
             element: <OrderDetails />,
           },
         ],
@@ -108,7 +119,7 @@ const router = createBrowserRouter([
             element: <AdminProductDetails />,
           },
           {
-            path: "/admin/orderDetails/:id",
+            path: "/admin/orderDetails/:orderId",
             element: <AdminOrderDetails />,
           },
         ],

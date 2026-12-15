@@ -7,7 +7,14 @@ function Profile() {
   const email = profile?.email || "";
   const fullname = profile?.fullname || "";
   const avater = profile?.avater || "";
-  
+  const phoneNumber = profile?.phoneNumber || "";
+  let Accountcreate = profile?.createdAt || "";
+  if (Accountcreate != "") {
+    Accountcreate = new Date(Accountcreate).toLocaleDateString("en-IN", {
+      month: "long",
+      year: "numeric",
+    });
+  }
 
   return (
     <main className="min-h-screen bg-[#F7F6F2] px-5 py-10 sm:px-8 sm:py-16">
@@ -39,12 +46,14 @@ function Profile() {
               className="mt-8 space-y-1 border-t border-[#E7E5E4] pt-5"
               aria-label="Profile navigation"
             >
-              <Link to="/profile"
+              <Link
+                to="/profile"
                 className="flex items-center gap-3 bg-[#F7F6F2] px-4 py-3 text-sm font-medium text-[#064E3B]"
               >
                 Profile details
               </Link>
-              <Link to='/myorder'
+              <Link
+                to="/myorder"
                 className="flex items-center gap-3 px-4 py-3 text-sm text-[#78716C] transition hover:bg-[#F7F6F2] hover:text-[#064E3B]"
               >
                 My orders
@@ -72,7 +81,8 @@ function Profile() {
                     Profile information
                   </h2>
                 </div>
-                <Link to="/editProfile"
+                <Link
+                  to="/editProfile"
                   type="button"
                   className="rounded-full border border-[#064E3B] px-4 py-2 text-sm font-medium text-[#064E3B] transition hover:bg-[#064E3B] hover:text-white"
                 >
@@ -102,7 +112,7 @@ function Profile() {
                     PHONE NUMBER
                   </dt>
                   <dd className="mt-2 text-sm font-medium text-[#1C1917]">
-                    -
+                    {phoneNumber}
                   </dd>
                 </div>
                 <div>
@@ -110,7 +120,7 @@ function Profile() {
                     MEMBER SINCE
                   </dt>
                   <dd className="mt-2 text-sm font-medium text-[#1C1917]">
-                    March 2026
+                    {Accountcreate}
                   </dd>
                 </div>
               </dl>

@@ -17,13 +17,14 @@ function Navbar() {
 
   const handleSearch = async (event) => {
     event.preventDefault();
-    if (!search.trim()) return;
-    navigate(`/shop/all?searchName=${encodeURIComponent(search.trim())}`);
+    if (!search?.trim()) return;
+    navigate(`/shop/all?searchName=${encodeURIComponent(search?.trim())}`);
   };
 
   useEffect(() => {
-    if (search == "") navigate("/shop/all");
-    else navigate(`/shop/all?searchName=${encodeURIComponent(search.trim())}`);
+    if (search == null) navigate("/");
+    else if (search == "") navigate("/shop/all");
+    else navigate(`/shop/all?searchName=${encodeURIComponent(search?.trim())}`);
   }, [search]);
 
   return (
