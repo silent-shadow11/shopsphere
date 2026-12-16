@@ -716,12 +716,14 @@ const forgetPasswordOtpVerify = asyncHandler(async (req, res) => {
     { upsert: true },
   );
 
+  const isProduction = process.env.NODE_ENV === "production";
   return res
     .status(200)
     .cookie("resetToken", resetToken, {
-      httpOnly: true,
-      sameSite: "strict",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 5 * 60 * 1000, //5min
+      path: "/",
     })
     .json(new ApiResponse(200, verifyotp, "otp verify successfully..."));
 });
