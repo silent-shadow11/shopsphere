@@ -1,8 +1,6 @@
 import "dotenv/config";
 import { app } from "./app.js";
-import Connectdb from "./db/index.js";
-
-
+import Connectdb from "./lib/dbConnect.js";
 
 Connectdb()
   .then(() => {

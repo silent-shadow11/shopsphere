@@ -10,7 +10,6 @@ import {
 } from "../../../redux/slice/AuthSilce";
 import Spinner from "../../loaders/spinner";
 import { Link, useNavigate } from "react-router-dom";
-import { useGoogleLogin } from "@react-oauth/google";
 import GoogleLoginButton from "../Google/googleLogin";
 import { setCartLoading } from "../../../redux/slice/LoadingSilce";
 
