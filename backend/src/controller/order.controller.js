@@ -19,91 +19,116 @@ const createOrder = asyncHandler(async (req, res) => {
   ) {
     throw new Apierror(400, "Required fields are missing..");
   }
-  const cart = await Cart.findOne({ user: user._id }).populate("items.product");
-  if (!cart || cart.items.length === 0) {
-    throw new Apierror(400, "Cart is empty");
-  }
-  const availableitems = [];
+
+  const session = await Order.db.startSession();
   const unavailableitems = [];
-  const availableProductAndQuantity = cart.items.map(async (item) => {
-    const product = item.product._id;
-    const quantity = item.quantity;
-    const response = await Product.findOneAndUpdate(
-      {
-        _id: product,
-        stock: { $gt: 0 },
-      },
-      [
+  let order;
+
+  try {
+    session.startTransaction();
+    const cart = await Cart.findOne({ user: user._id }).session(session).populate({
+      path: "items.product",
+      options: { session },
+    });
+    if (!cart || cart.items.length === 0) {
+      throw new Apierror(400, "Cart is empty");
+    }
+
+    const availableitems = [];
+    for (const item of cart.items) {
+      const product = item.product._id;
+      const quantity = item.quantity;
+      const response = await Product.findOneAndUpdate(
         {
-          $set: {
-            stock: {
-              $max: [0, { $subtract: ["$stock", quantity] }],
+          _id: product,
+          stock: { $gt: 0 },
+        },
+        [
+          {
+            $set: {
+              stock: {
+                $max: [0, { $subtract: ["$stock", quantity] }],
+              },
             },
           },
+        ],
+        {
+          session,
+          returnDocument: "before",
+          updatePipeline: true,
         },
-      ],
-      {
-        returnDocument: "before",
-        updatePipeline: true,
-      },
-    );
+      );
 
-    if (!response) {
-      unavailableitems.push(item);
-      return;
-    } else {
-      const orderQuantity = Math.min(response.stock, quantity);
-      availableitems.push({
-        ...item.toObject(),
-        quantity: orderQuantity,
-      });
-
-      if (orderQuantity < quantity) {
-        unavailableitems.push({
+      if (!response) {
+        unavailableitems.push(item);
+        continue;
+      } else {
+        const orderQuantity = Math.min(response.stock, quantity);
+        availableitems.push({
           ...item.toObject(),
-          quantity: quantity - orderQuantity,
+          quantity: orderQuantity,
         });
+
+        if (orderQuantity < quantity) {
+          unavailableitems.push({
+            ...item.toObject(),
+            quantity: quantity - orderQuantity,
+          });
+        }
       }
     }
-  });
-  await Promise.all(availableProductAndQuantity);
 
-  console.log(availableitems);
+    // console.log(availableitems);                                                                                                                            
 
-  if (availableitems.length === 0) {
-    throw new Apierror(400, "No products available for order");
+    if (availableitems.length === 0) {
+      throw new Apierror(400, "No products available for order");
+    }
+
+    const orderItems = availableitems.map((item) => ({
+      name: item.product.name,
+      product: item.product._id,
+      price: item.price,
+      quantity: item.quantity,
+      image: item.images,
+    }));
+
+    // console.log(orderItems);
+    const customer = {
+      name: name,
+      email: email,
+      phone: phone,
+    };
+
+    const totalAmount = availableitems.reduce((total, item) => {
+      return total + item.product.discount_price * item.quantity;
+    }, 0);
+    [order] = await Order.create(
+      [
+        {
+          user: user._id,
+          items: orderItems,
+          customer: customer,
+          shippingAddress: shippingAddress,
+          totalAmount: totalAmount,
+          paymentMethod: paymentMethod,
+          paymentStatus: paymentStatus,
+        },
+      ],
+      { session },
+    );
+    console.log(order);
+    cart.items = [];
+    cart.totalprice = 0;
+    await cart.save({ session });
+    await session.commitTransaction();
+  } catch (error) {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    throw error;
+  } finally {
+    await session.endSession();
   }
-
-  const orderItems = availableitems.map((item) => ({
-    name: item.product.name,
-    product: item.product._id,
-    price: item.price,
-    quantity: item.quantity,
-    image: item.images,
-  }));
-
-  console.log(orderItems);
-  const customer = {
-    name: name,
-    email: email,
-    phone: phone,
-  };
-
-  const totalAmount = availableitems.reduce((total, item) => {
-    return total + item.product.price * item.quantity;
-  }, 0);
-  const order = await Order.create({
-    user: user._id,
-    items: orderItems,
-    customer: customer,
-    shippingAddress: shippingAddress,
-    totalAmount: totalAmount,
-    paymentMethod: paymentMethod,
-    paymentStatus: paymentStatus,
-  });
-  console.log(order);
-  cart.items = [];
-  await cart.save();
 
   return res
     .status(200)
