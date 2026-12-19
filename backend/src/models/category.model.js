@@ -17,7 +17,7 @@ const CategorySchema = new Schema(
     image: {
       url: {
         type: String,
-        default: "image/default_category.jpg",
+        default:null
       },
       public_id: {
         type: String,

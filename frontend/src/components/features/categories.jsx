@@ -7,7 +7,7 @@ import { setProduct } from "../../redux/slice/ProductSilce";
 
 function Categories() {
   const category = useSelector((state) => state.category.categories);
-  console.log(category);
+  // console.log(category);
 
   return (
     <section
@@ -45,7 +45,7 @@ function Categories() {
               className="group relative aspect-[4/3] overflow-hidden bg-stone-200"
             >
               <img
-                src={category?.image?.url}
+                src={category?.image?.url || "public/default_categoty_image.jpg"}
                 alt={category?.name}
                 className="size-full object-cover transition duration-500 group-hover:scale-105"
               />
