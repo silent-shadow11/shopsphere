@@ -40,6 +40,7 @@ const Otpgenerator = async (
     .update(String(otpData))
     .digest("hex");
 
+
   let OTP = null;
   const now = new Date();
   try {
@@ -79,8 +80,6 @@ const Otpgenerator = async (
       OtpEmailTemplate(otpData),
     );
     if (data) {
-      console.log("Email sent successfully:");
-
       return OTP;
     }
   } catch (error) {

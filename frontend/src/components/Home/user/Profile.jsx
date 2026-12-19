@@ -30,7 +30,7 @@ function Profile() {
           <aside className="border border-[#E7E5E4] bg-white p-6">
             <div className="flex items-center gap-4 lg:flex-col lg:items-start">
               <img
-                src={avater}
+                src={avater||"public/default_avatar.jpg"}
                 alt="Profile avatar"
                 className="size-20 rounded-full object-cover ring-4 ring-[#F7F6F2]"
               />

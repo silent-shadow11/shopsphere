@@ -27,7 +27,6 @@ const pendingRegistrationSchema = new Schema(
     },
     avater: {
       type: String,
-      default: "image/default_avatar.jpg",
     },
     avater_publicId: {
       type: String,

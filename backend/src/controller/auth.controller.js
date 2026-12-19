@@ -195,7 +195,7 @@ const sendOtptoUser = asyncHandler(async (req, res) => {
   }
 
   const avatarLocalPath = req?.files?.avatar?.[0]?.path;
-
+  console.log(avatarLocalPath)
   //check existed user
   const existUser = await User.findOne({
     $or: [{ username }, { email }],
@@ -226,8 +226,8 @@ const sendOtptoUser = asyncHandler(async (req, res) => {
         password: passwordHash,
         email: email,
         fullname: fullname,
-        avater: uploadImageResponse?.secure_url,
-        avater_publicId: uploadImageResponse?.public_id,
+        avater: uploadImageResponse?.secure_url||null,
+        avater_publicId: uploadImageResponse?.public_id||null,
         role: role,
         isverified: false,
       },
@@ -312,8 +312,8 @@ const registerUser = asyncHandler(async (req, res) => {
     password: pendingUser.password,
     email: pendingUser.email,
     fullname: pendingUser.fullname,
-    avater: pendingUser.avater,
-    avater_publicId: pendingUser.avater_publicId,
+    avater: pendingUser.avater || null,
+    avater_publicId: pendingUser.avater_publicId || null,
     role: pendingUser.role,
     isverified: true,
   });
@@ -355,7 +355,7 @@ const registerUser = asyncHandler(async (req, res) => {
             username: user.username,
             email: user.email,
             fullname: user.fullname,
-            avatar: user.avater,
+            avater: user.avater,
             role: user.role,
           },
         },

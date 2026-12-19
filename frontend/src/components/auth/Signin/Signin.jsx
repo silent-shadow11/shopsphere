@@ -200,7 +200,6 @@ function Signin() {
                 onChange={(event) =>
                   setAvatarFile(event.target.files?.[0] ?? null)
                 }
-                required
               />
               {avatarPreview && (
                 <img

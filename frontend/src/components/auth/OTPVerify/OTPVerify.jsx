@@ -23,6 +23,7 @@ function OTPVerify({ onVerify, onResend }) {
       try {
         const response = await api.post("/users/registerUser", { email });
         sessionStorage.removeItem("verifyEmail");
+        console.log(response?.data?.data?.user);
         dispatch(setProfile(response?.data?.data?.user));
         dispatch(setLogin(true));
         toast.success("user create Successfully...");
@@ -45,8 +46,6 @@ function OTPVerify({ onVerify, onResend }) {
       setIsSubmitting(false);
     }
   }
-
-  
 
   return (
     <section

@@ -14,6 +14,7 @@ function Navbar() {
   const profileInitial = profileName.charAt(0).toUpperCase();
   const role = profile?.role || "user";
   const navigate = useNavigate();
+  console.log(profile?.avater);
 
   const handleSearch = async (event) => {
     event.preventDefault();
@@ -111,13 +112,15 @@ function Navbar() {
             >
               {profile?.avater ?
                 <img
-                  src={profile.avater}
+                  src={profile?.avater}
                   alt=""
                   className="size-7 rounded-full object-cover"
                 />
-              : <span className="flex size-7 items-center justify-center rounded-full bg-[#064E3B] text-xs font-semibold text-white">
-                  {profileInitial}
-                </span>
+              : <img
+                  src="public/default_avatar.jpg"
+                  alt=""
+                  className="size-7 rounded-full object-cover"
+                />
               }
             </Link>
           }
