@@ -55,7 +55,6 @@ const getAllCategory = asyncHandler(async (req, res) => {
   const category = await Category.find({
     isactive: true,
   });
-  
 
   return res
     .status(200)
@@ -63,26 +62,42 @@ const getAllCategory = asyncHandler(async (req, res) => {
 });
 
 const getAllProduct = asyncHandler(async (req, res) => {
-  const product = await Product.find().populate("category");
+  const page = req.query.page * 1 || 1;
+  const limit = 12;
+  const skip = limit * (page - 1);
 
+  const product = await Product.find()
+    .skip(skip)
+    .limit(limit + 1)
+    .populate("category");
+  let hasnextpage = false;
+  if (product.length > limit) {
+    hasnextpage = true;
+    product.pop();
+  }
   if (!product) {
     throw new Apierror(404, "Product not found..");
   }
 
   return res
     .status(200)
-    .json(new ApiResponse(200, product, "Product fetch sucessfully.."));
+    .json(
+      new ApiResponse(
+        200,
+        { product, hasnextpage },
+        "Product fetch sucessfully..",
+      ),
+    );
 });
 
 const ProductDetails = asyncHandler(async (req, res) => {
   const id = req?.params?.id;
   console.log(id);
-  
+
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new Apierror(400, "Invaild productId");
   }
   const product = await Product.findById(id).populate("category");
-
 
   if (!product) {
     throw new Apierror(404, "ProductId is invaild...");
@@ -93,5 +108,4 @@ const ProductDetails = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, product, "product fetch sucessfully..."));
 });
 
-
-export { CreateCategory, getAllCategory, getAllProduct, ProductDetails};
+export { CreateCategory, getAllCategory, getAllProduct, ProductDetails };

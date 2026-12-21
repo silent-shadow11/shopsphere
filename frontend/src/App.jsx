@@ -38,7 +38,9 @@ function App() {
       dispatch(setProductLoading(true));
       try {
         const response = await api.get("/users/getallproduct");
-        dispatch(setProduct(response?.data?.data));
+        // console.log(response?.data?.data?.product);
+
+        dispatch(setProduct(response?.data?.data?.product));
       } catch (error) {
         dispatch(setProduct([]));
         console.error(error);

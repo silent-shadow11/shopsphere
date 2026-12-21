@@ -148,20 +148,35 @@ const getCart = asyncHandler(async (req, res) => {
 const getCategoryAllProduct = asyncHandler(async (req, res) => {
   const id = req?.params?.id;
 
+  const page = req.query.page * 1 || 1;
+  console.log(page);
+  const limit = 12;
+  const skip = limit * (page - 1);
+
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new Apierror(400, "Invaild productId");
   }
 
-  const product = await Product.find({ category: id, isActive: true }).populate(
-    "category",
-  );
+  const product = await Product.find({ category: id, isActive: true })
+    .skip(skip)
+    .limit(limit + 1)
+    .populate("category");
+
+  let hasnextpage = false;
+  if (product.length > limit) {
+    hasnextpage = true;
+    product.pop();
+  }
+  if (!product) {
+    throw new Apierror(400, "Category not found");
+  }
 
   return res
     .status(200)
     .json(
       new ApiResponse(
         200,
-        product,
+        { product, hasnextpage },
         "All category product fetch sucessfully...",
       ),
     );
@@ -175,6 +190,13 @@ const searchAll = asyncHandler(async (req, res) => {
   }
   const search = searchName.trim();
 
+  const page = req.query.page * 1 || 1;
+  const limit = 12;
+  const skip = limit * (page - 1);
+  const category = await Category.find({
+    name: { $regex: search, $options: "i" },
+  }).select("_id");
+  const categoryIds = category?.map((cat) => cat._id);
   const product = await Product.find({
     $or: [
       {
@@ -183,13 +205,30 @@ const searchAll = asyncHandler(async (req, res) => {
       {
         brand: { $regex: search, $options: "i" },
       },
+      {
+        category: { $in: categoryIds },
+      },
     ],
-  });
-  console.log(product);
+  })
+    .skip(skip)
+    .limit(limit + 1);
 
+  let hasnextpage = false;
+  if (product.length > limit) {
+    hasnextpage = true;
+    product.pop();
+  }
+
+  console.log(product.length);
   res
     .status(200)
-    .json(new ApiResponse(200, product, "Products fetched Sucessfully.."));
+    .json(
+      new ApiResponse(
+        200,
+        { product, hasnextpage },
+        "Products fetched Sucessfully..",
+      ),
+    );
 });
 
 export {

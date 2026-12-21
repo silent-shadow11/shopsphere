@@ -19,7 +19,9 @@ function Navbar() {
   const handleSearch = async (event) => {
     event.preventDefault();
     if (!search?.trim()) return;
-    navigate(`/shop/all?searchName=${encodeURIComponent(search?.trim())}`);
+    navigate(
+      `/shop/all?searchName=${encodeURIComponent(search?.trim())}?page=1`,
+    );
   };
 
   useEffect(() => {

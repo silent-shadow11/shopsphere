@@ -1,4 +1,9 @@
-import { Plus, SlidersHorizontal } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon,
+  CaretRightIcon,
+  Plus,
+  SlidersHorizontal,
+} from "@phosphor-icons/react";
 import api from "../../lib/axios";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -9,8 +14,11 @@ import { setProduct } from "../../redux/slice/ProductSilce";
 
 function Shop() {
   const [isAdding, setIsAdding] = useState(false);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const searchName = searchParams.get("searchName");
+
+  const page = Number(searchParams.get("page")) || 1;
+  const [hasnextpage, setHasnextpage] = useState(true);
 
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -22,25 +30,29 @@ function Shop() {
         if (searchName) {
           try {
             response = await api.get("/users/product/search", {
-              params: { searchName },
+              params: { searchName, page },
             });
           } catch (error) {
             toast.error("Product fetched failed...");
           }
         } else if (id !== "all") {
-          response = await api.get(`/users/getallCategoryProduct/${id}`);
+          response = await api.get(`/users/getallCategoryProduct/${id}`, {
+            params: { page: page },
+          });
         } else {
-          response = await api.get("/users/getallproduct");
+          response = await api.get("/users/getallproduct", {
+            params: { page: page },
+          });
         }
-
-        dispatch(setProduct(response?.data?.data || []));
+        setHasnextpage(response?.data?.data?.hasnextpage);
+        dispatch(setProduct(response?.data?.data?.product || []));
       } catch (error) {
         console.error(error);
       }
     };
 
     fetchProducts();
-  }, [id, searchName, dispatch]);
+  }, [id, searchName, dispatch, page]);
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
   const handleaddTocart = async (product) => {
@@ -70,6 +82,7 @@ function Shop() {
       setIsAdding(false);
     }
   };
+
   return (
     <main className="min-h-screen bg-[#F7F6F2] px-5 py-10 text-[#1C1917] sm:px-8 sm:py-16">
       <section className="mx-auto max-w-7xl">
@@ -98,25 +111,27 @@ function Shop() {
           {!searchName ?
             <div className="category-scrollbar flex gap-2 overflow-x-auto pb-2 lg:pb-1">
               <Link
-                to={"/shop/all"}
+                to={"/shop/all?page=1"}
                 key="all"
                 className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
                   id === "all" ?
                     "bg-[#064E3B] text-white"
                   : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
                 }`}
+                // onClick={() => setPage(1)}
               >
                 All
               </Link>
               {categories.map((category, index) => (
                 <Link
-                  to={`/shop/${category?._id}`}
+                  to={`/shop/${category?._id}?page=1`}
                   key={category._id}
                   className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
                     category._id === id ?
                       "bg-[#064E3B] text-white"
                     : "border border-[#E7E5E4] bg-white text-[#78716C] hover:border-[#064E3B] hover:text-[#064E3B]"
                   }`}
+                  // onClick={() => setPage(1)}
                 >
                   {category.name}
                 </Link>
@@ -191,6 +206,53 @@ function Shop() {
               </div>
             </article>
           ))}
+        </div>
+        <div className="flex justify-between items-center mt-5">
+          <button
+            onClick={() =>
+              setSearchParams((prev) => {
+                prev.set("page", page - 1);
+                return prev;
+              })
+            }
+            disabled={page === 1}
+            className="flex items-center justify-center gap-2 px-5 py-2.5
+  bg-white text-gray-700 text-sm font-medium
+  border border-gray-300 rounded-lg shadow-sm
+  enabled:hover:bg-[#c0af6c] enabled:hover:text-black
+  enabled:bg-[#F7F6F2] enabled:active:scale-95
+  transition-all duration-200 cursor-pointer
+  disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <CaretLeftIcon
+              size={18}
+              weight="bold"
+            />
+            Prev
+          </button>
+          <button
+            // onClick={() => setPage((prev) => prev + 1)}
+            onClick={() =>
+              setSearchParams((prev) => {
+                prev.set("page", page + 1);
+                return prev;
+              })
+            }
+            disabled={!hasnextpage}
+            className="flex items-center justify-center gap-2 px-5 py-2.5
+  bg-white text-gray-700 text-sm font-medium
+  border border-gray-300 rounded-lg shadow-sm
+  enabled:hover:bg-[#c0af6c] enabled:hover:text-black
+  enabled:hover:bg-[#c0af6c] enabled:active:scale-95
+  transition-all duration-200 cursor-pointer
+  disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Next
+            <CaretRightIcon
+              size={18}
+              weight="bold"
+            />
+          </button>
         </div>
       </section>
     </main>

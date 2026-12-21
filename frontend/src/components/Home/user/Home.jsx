@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 function Home() {
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
+  // console.log(products);
 
   return (
     <main className="bg-[#F7F6F2] text-[#1C1917]">
@@ -24,7 +25,8 @@ function Home() {
             A thoughtful collection for everyday living. Find pieces you’ll
             love, made to stay with you.
           </p>
-          <Link to={"/shop/all"}
+          <Link
+            to={"/shop/all"}
             className="mt-8 inline-flex items-center gap-5 rounded-full bg-[#064E3B] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#022C22]"
           >
             Explore the collection{" "}
@@ -94,7 +96,8 @@ function Home() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-7">
             {categories.slice(0, 4).map((category, index) => (
-              <Link to={`/shop/${category._id }`}
+              <Link
+                to={`/shop/${category._id}`}
                 className="group relative isolate aspect-[1.45] overflow-hidden border border-stone-300/70 bg-stone-200 transition-colors duration-300 hover:border-emerald-900/30 hover:bg-stone-300 sm:aspect-[1.35]"
               >
                 <img
@@ -152,7 +155,8 @@ function Home() {
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {products.slice(0, 4).map((product) => (
             <article key={product?.name}>
-              <Link to={`/productDetails/${product?._id}`}
+              <Link
+                to={`/productDetails/${product?._id}`}
                 className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-stone-100"
               >
                 <img
