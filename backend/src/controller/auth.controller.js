@@ -513,8 +513,6 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
-  console.log(1);
-  console.log(req.user);
 
   const user = await User.findById(req.user._id).select("-password");
 
