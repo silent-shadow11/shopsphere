@@ -1,11 +1,20 @@
 import { ArrowUpRight, Plus, Sparkle } from "@phosphor-icons/react";
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import HomeLoader from "../../loaders/HomeLoadder";
 
 function Home() {
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
   // console.log(products);
+
+  const categoryLoading = useSelector((state) => state.loading.categoryLoading);
+  const productLoading = useSelector((state) => state.loading.productLoading);
+
+  if (productLoading || categoryLoading) {
+    return <HomeLoader />;
+  }
 
   return (
     <main className="bg-[#F7F6F2] text-[#1C1917]">

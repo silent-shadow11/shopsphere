@@ -11,12 +11,15 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { setCart } from "../../redux/slice/AuthSilce";
 import { setProduct } from "../../redux/slice/ProductSilce";
+import { setProductLoading } from "../../redux/slice/LoadingSilce";
+import ProductLoader from "../loaders/ProductLoadder";
 
 function Shop() {
   const [isAdding, setIsAdding] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const searchName = searchParams.get("searchName");
-
+  const productLoadding = useSelector((state) => state.loading.productLoading);
+  const categoryLoading = useSelector((state) => state.loading.categoryLoading);
   const page = Number(searchParams.get("page")) || 1;
   const [hasnextpage, setHasnextpage] = useState(true);
 
@@ -26,7 +29,7 @@ function Shop() {
     const fetchProducts = async () => {
       try {
         let response;
-
+        dispatch(setProductLoading(true));
         if (searchName) {
           try {
             response = await api.get("/users/product/search", {
@@ -48,6 +51,8 @@ function Shop() {
         dispatch(setProduct(response?.data?.data?.product || []));
       } catch (error) {
         console.error(error);
+      } finally {
+        dispatch(setProductLoading(false));
       }
     };
 
@@ -55,6 +60,11 @@ function Shop() {
   }, [id, searchName, dispatch, page]);
   const categories = useSelector((state) => state.category.categories);
   const products = useSelector((state) => state.product.products);
+
+  if (productLoadding || categoryLoading) {
+    return <ProductLoader />;
+  }
+
   const handleaddTocart = async (product) => {
     if (isAdding) return;
     console.log(product);
