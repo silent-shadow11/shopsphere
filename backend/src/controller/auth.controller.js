@@ -195,7 +195,7 @@ const sendOtptoUser = asyncHandler(async (req, res) => {
   }
 
   const avatarLocalPath = req?.files?.avatar?.[0]?.path;
-  console.log(avatarLocalPath)
+  console.log(avatarLocalPath);
   //check existed user
   const existUser = await User.findOne({
     $or: [{ username }, { email }],
@@ -226,8 +226,8 @@ const sendOtptoUser = asyncHandler(async (req, res) => {
         password: passwordHash,
         email: email,
         fullname: fullname,
-        avater: uploadImageResponse?.secure_url||null,
-        avater_publicId: uploadImageResponse?.public_id||null,
+        avater: uploadImageResponse?.secure_url || null,
+        avater_publicId: uploadImageResponse?.public_id || null,
         role: role,
         isverified: false,
       },
@@ -513,7 +513,6 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
-
   const user = await User.findById(req.user._id).select("-password");
 
   if (!user) {
@@ -588,6 +587,7 @@ const auth0Login = asyncHandler(async (req, res) => {
         })
         .json(new ApiResponse(200, user, "user login sucessfully..."));
     } else {
+      // console.log(1);
       const user = await User.create({
         username: given_name,
         fullname: name,
@@ -595,6 +595,7 @@ const auth0Login = asyncHandler(async (req, res) => {
         isverified: email_verified,
         ...(picture && { avater: picture }),
       });
+      // console.log(2);
 
       const { refreshToken, hashedRefreshToken } = await generatedRefreshToken(
         req,
@@ -610,8 +611,9 @@ const auth0Login = asyncHandler(async (req, res) => {
 
       const isProduction = process.env.NODE_ENV === "production";
 
+      // console.log(3);
       return res
-        .status(200)
+        .status(201)
         .cookie("refreshToken", refreshToken, {
           httpOnly: true,
           secure: isProduction,
@@ -624,7 +626,7 @@ const auth0Login = asyncHandler(async (req, res) => {
           sameSite: isProduction ? "none" : "lax",
           maxAge: 1 * 24 * 60 * 60 * 1000, // 1 day
         })
-        .json(new ApiResponse(200, safeUser, "User create Successfully"));
+        .json(new ApiResponse(201, safeUser, "User create Successfully"));
     }
   } catch (error) {
     console.log(error);

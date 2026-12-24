@@ -1,9 +1,15 @@
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { setAdmin, setCart, setLogin, setProfile } from "../../../redux/slice/AuthSilce";
+import {
+  setAdmin,
+  setCart,
+  setLogin,
+  setProfile,
+} from "../../../redux/slice/AuthSilce";
 import { useGoogleLogin } from "@react-oauth/google";
 import { toast } from "react-toastify";
 import api from "../../../lib/axios";
+import { setAuthLoading } from "../../../redux/slice/LoadingSilce";
 
 function GoogleLoginButton() {
   const dispatch = useDispatch();
@@ -11,12 +17,16 @@ function GoogleLoginButton() {
 
   const responseGoogle = async (authResult) => {
     try {
+      dispatch(setAuthLoading(true));
       if (authResult.code) {
         const response = await api.post("/users/google", {
           code: authResult.code,
         });
-
-        dispatch(setProfile(response.data.data));
+        if (response?.status == 201) {
+          dispatch(setProfile(response?.data?.data?._doc));
+        } else {
+          dispatch(setProfile(response?.data?.data));
+        }
 
         if (response.data.data.role === "admin") {
           dispatch(setAdmin(true));
@@ -35,7 +45,7 @@ function GoogleLoginButton() {
         } catch (error) {
           console.error(error);
         }
-
+        dispatch(setAuthLoading(false));
         navigate("/");
       }
     } catch (error) {

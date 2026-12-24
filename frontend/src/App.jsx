@@ -17,10 +17,11 @@ import {
   setOrderLoading,
   setProductLoading,
 } from "./redux/slice/LoadingSilce.js";
+import AuthLoader from "./components/loaders/AuthLoadder.jsx";
 
 function App() {
   const dispatch = useDispatch();
-
+  const authloadding = useSelector((state) => state.loading.authLoading);
   useEffect(() => {
     const fetchCategory = async () => {
       dispatch(setCategoryLoading(true));
@@ -118,6 +119,7 @@ function App() {
     fetchCategory();
     fetchCurrentUser();
   }, []);
+  if (authloadding) return <AuthLoader />;
   return <>{/* <Profile/> */}</>;
 }
 
